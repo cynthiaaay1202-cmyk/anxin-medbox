@@ -1,0 +1,444 @@
+/* ============================================================
+   页面样式 · 工作流 D（复诊一页 / 我的）
+   类名前缀：report- / profile-
+   ============================================================ */
+
+/* ---------------- 07 复诊一页 ---------------- */
+
+.report-body {
+  padding-top: 28px;
+}
+
+.report-head {
+  padding: 0 6px 24px;
+  text-align: center;
+}
+
+.report-head__title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+}
+
+.report-head__sub {
+  margin-top: 9px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+}
+
+/* 复诊小结卡 */
+
+.report-card {
+  padding: 4px 20px 6px;
+}
+
+.report-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 15px 0 14px;
+  text-align: left;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-soft);
+  transition: opacity 140ms ease;
+}
+
+.report-card__head:active {
+  opacity: 0.72;
+}
+
+.report-card__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+
+.report-card__arrow {
+  flex: none;
+  display: flex;
+  color: var(--primary);
+}
+
+/* 四行小结 */
+
+.report-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 15px 0;
+}
+
+.report-row + .report-row {
+  border-top: 1px dashed var(--line);
+}
+
+.report-row:last-child {
+  padding-bottom: 17px;
+}
+
+.report-row__bubble {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--primary);
+}
+
+.report-row__bubble .ic {
+  width: 30px;
+  height: 30px;
+}
+
+.report-row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.report-row__title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.report-row__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 5px;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+  overflow-wrap: break-word;
+}
+
+.report-row__sub b {
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.report-row__unit {
+  color: var(--ink-3);
+}
+
+.report-row__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.report-row__stat .ic {
+  width: 15px;
+  height: 15px;
+  color: var(--ink-3);
+}
+
+.report-row__muted {
+  color: var(--ink-3);
+}
+
+/* 底部操作 */
+
+.report-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-footer .btn {
+  letter-spacing: 0.05em;
+}
+
+/* 复诊小结 / 导出 Sheet 内容 */
+
+.report-sheet__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.report-sheet__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.report-sheet__label {
+  flex: none;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.report-sheet__value {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  text-align: right;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.report-sheet__note {
+  margin-top: 12px;
+  padding: 0 4px;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--ink-3);
+}
+
+/* ---------------- 10 我的 ---------------- */
+
+.profile-body {
+  padding-top: 24px;
+}
+
+.profile-title {
+  padding: 0 2px;
+  margin-bottom: 18px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+/* 字号卡 */
+
+.profile-fontcard {
+  padding: 18px 18px 16px;
+}
+
+.profile-fontcard__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.profile-fontcard__aa {
+  flex: none;
+  display: flex;
+  color: var(--ink);
+}
+
+.profile-fontcard__title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.profile-seg {
+  margin-bottom: 16px;
+}
+
+.profile-seg .seg__opt {
+  min-width: 0;
+  padding: 0 4px;
+}
+
+.profile-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+  margin-bottom: 8px;
+}
+
+.profile-preview-head__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.profile-preview-head__ic {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+}
+
+.profile-preview-head__eye {
+  flex: none;
+  display: flex;
+  color: var(--ink-2);
+}
+
+.profile-preview {
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: inset 0 1px 2px rgba(42, 82, 145, 0.04);
+}
+
+.profile-preview__text {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+/* 菜单组 */
+
+.profile-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 16px;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.profile-row:active {
+  transform: scale(0.988);
+  box-shadow: 0 4px 14px rgba(42, 82, 145, 0.1);
+}
+
+.profile-row__ic {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  color: var(--primary);
+}
+
+.profile-row__label {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9688rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  overflow-wrap: break-word;
+}
+
+.profile-row__tail {
+  flex: none;
+  display: flex;
+  color: var(--ink-4);
+}
+
+.profile-row--switch .switch {
+  display: block;
+}
+
+/* 重置演示数据 */
+
+.profile-reset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  margin: 24px 0 4px;
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  border-radius: var(--r-sm);
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.profile-reset:active {
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.42);
+}
+
+/* 提醒时段 Sheet */
+
+.profile-times {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0 2px;
+}
+
+.profile-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+}
+
+.profile-time__label {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+
+.profile-time__input {
+  flex: none;
+  width: 124px;
+  height: 42px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 42px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.profile-time__input:focus {
+  border-color: rgba(43, 92, 187, 0.5);
+  box-shadow: 0 0 0 3px rgba(43, 92, 187, 0.1);
+}
+
+.profile-sheet__note {
+  margin-top: 14px;
+  padding: 0 4px;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--ink-3);
+}

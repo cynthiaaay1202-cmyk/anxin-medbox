@@ -1,0 +1,483 @@
+/* ============================================================
+   页面样式 · 工作流 A（闪屏 / 引导 / 登录 / 空态）
+   类名前缀：splash- / onb- / login- / empty-
+   ============================================================ */
+
+/* ---------------- 12 启动闪屏 ---------------- */
+
+.splash-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 60px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.splash-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 28px;
+  color: var(--primary);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 18px 38px rgba(42, 82, 145, 0.16),
+    0 3px 8px rgba(42, 82, 145, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  animation: splash-rise 640ms cubic-bezier(0.22, 0.9, 0.32, 1) both;
+}
+
+.splash-name {
+  margin-top: 30px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  color: var(--ink);
+  animation: splash-rise 640ms 90ms cubic-bezier(0.22, 0.9, 0.32, 1) both;
+}
+
+.splash-sub {
+  margin-top: 13px;
+  font-size: 0.9375rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  animation: splash-rise 640ms 160ms cubic-bezier(0.22, 0.9, 0.32, 1) both;
+}
+
+@keyframes splash-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------------- 14–17 引导页 ---------------- */
+
+.onb-body {
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+}
+
+.onb-head {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.onb-skip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  height: 44px;
+  margin-right: -8px;
+  padding: 0 8px;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.onb-skip:active {
+  background: rgba(255, 255, 255, 0.6);
+  transform: scale(0.95);
+}
+
+.onb-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0 12px;
+}
+
+.onb-slide {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: onb-slide-in 320ms cubic-bezier(0.22, 0.9, 0.32, 1) both;
+}
+
+.onb-slide--back {
+  animation-name: onb-slide-in-back;
+}
+
+@keyframes onb-slide-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes onb-slide-in-back {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: none; }
+}
+
+.onb-art {
+  width: 256px;
+  height: 256px;
+  max-width: 100%;
+  animation: onb-float 5.6s ease-in-out infinite;
+}
+
+.onb-art__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes onb-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.onb-title {
+  margin-top: 26px;
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.onb-desc {
+  margin-top: 12px;
+  max-width: 290px;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.onb-foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+}
+
+.onb-count {
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+}
+
+.onb-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 8px;
+  margin-top: 10px;
+}
+
+.onb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: rgba(43, 92, 187, 0.22);
+  transition: width 240ms ease, background 240ms ease;
+}
+
+.onb-dot.is-active {
+  width: 18px;
+  background: var(--primary);
+}
+
+.onb-next {
+  margin-top: 20px;
+}
+
+@media (max-height: 700px) {
+  .onb-art { width: 196px; height: 196px; }
+  .onb-title { margin-top: 16px; }
+  .onb-desc { margin-top: 8px; }
+  .onb-next { margin-top: 14px; }
+}
+
+/* ---------------- 13 手机号登录 ---------------- */
+
+.login-body {
+  padding-top: 34px;
+}
+
+.login-head {
+  padding: 0 2px;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.login-brand__mark {
+  display: flex;
+  color: var(--primary);
+}
+
+.login-brand__title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.login-sub {
+  margin-top: 10px;
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+  color: var(--ink-2);
+}
+
+.login-card {
+  margin-top: 22px;
+  padding: 18px 16px 20px;
+}
+
+.login-card__field {
+  margin-top: 16px;
+}
+
+.login-card .field__input {
+  background: #fff;
+  border-color: rgba(31, 76, 158, 0.1);
+  box-shadow: 0 2px 8px rgba(42, 82, 145, 0.06);
+}
+
+.login-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.login-code__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.login-code__btn {
+  flex: none;
+  min-width: 112px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(43, 92, 187, 0.5);
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: transform 140ms ease, border-color 160ms ease, color 160ms ease, background 160ms ease;
+}
+
+.login-code__btn:active {
+  transform: scale(0.96);
+  background: var(--primary-soft);
+}
+
+.login-code__btn.is-counting {
+  border-color: var(--line);
+  color: var(--ink-3);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.login-agree {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  margin-left: -10px;
+}
+
+.login-check {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  transition: background 160ms ease;
+}
+
+.login-check:active {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.login-check__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(43, 92, 187, 0.36);
+  background: rgba(255, 255, 255, 0.86);
+  color: transparent;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 140ms ease;
+}
+
+.login-check:active .login-check__box {
+  transform: scale(0.92);
+}
+
+.login-check.is-on .login-check__box {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.login-agree__text {
+  padding: 10px 0;
+  font-size: 0.875rem;
+  color: var(--ink);
+  text-align: left;
+}
+
+.login-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: -2px;
+}
+
+.login-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  font-size: 0.875rem;
+  color: var(--primary);
+  transition: opacity 160ms ease;
+}
+
+.login-link:active {
+  opacity: 0.6;
+}
+
+.login-submit {
+  margin-top: 20px;
+}
+
+.login-help {
+  display: block;
+  min-height: 44px;
+  margin: 14px auto 0;
+  padding: 0 16px;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  transition: opacity 160ms ease;
+}
+
+.login-help:active {
+  opacity: 0.6;
+}
+
+.login-demo {
+  display: block;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0 14px;
+  font-size: 0.8125rem;
+  color: var(--primary);
+  opacity: 0.88;
+  transition: opacity 160ms ease;
+}
+
+.login-demo:active {
+  opacity: 0.55;
+}
+
+/* 登录页 / 协议浮层文本 */
+
+.login-doc {
+  padding: 2px 2px 4px;
+}
+
+.login-doc__p {
+  font-size: 0.875rem;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+
+.login-doc__p + .login-doc__p {
+  margin-top: 12px;
+}
+
+/* ---------------- 11 今日缺省页 ---------------- */
+
+.empty-body {
+  display: flex;
+  flex-direction: column;
+  padding-top: 30px;
+}
+
+.empty-title {
+  flex: none;
+  padding: 0 2px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.empty-card {
+  flex: 0 1 auto;
+  height: 420px;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  margin: auto 0 20px;
+  padding: 26px 22px 24px;
+  background: linear-gradient(154deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.66) 100%);
+}
+
+.empty-card__mark {
+  display: flex;
+  color: var(--primary);
+}
+
+.empty-card__title {
+  margin-top: 28px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.empty-card__desc {
+  margin-top: 11px;
+  max-width: 15em;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.empty-cta {
+  flex: none;
+}
+
+/* ---------------- 动效降级 ---------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .onb-art,
+  .splash-mark,
+  .splash-name,
+  .splash-sub { animation: none; }
+}
