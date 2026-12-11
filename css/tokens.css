@@ -1,0 +1,76 @@
+/* ============================================================
+   安心药匣 · 设计变量
+   修改色调 / 字号 / 圆角 / 阴影时只改这里
+   ============================================================ */
+
+:root {
+  /* 背景 */
+  --bg-1: #e9f1fb;
+  --bg-2: #f4f7fc;
+  --bg-3: #e4ecf8;
+
+  /* 主色 */
+  --primary: #2b5cbb;
+  --primary-strong: #1f4c9e;
+  --primary-light: #4a86e8;
+  --primary-soft: #e7effc;
+  --primary-ghost: rgba(43, 92, 187, 0.08);
+
+  /* 文字 */
+  --ink: #18233a;
+  --ink-2: #5a6b82;
+  --ink-3: #8c99ab;
+  --ink-4: #aeb9c9;
+
+  /* 功能色 */
+  --line: rgba(31, 76, 158, 0.14);
+  --line-soft: rgba(31, 76, 158, 0.08);
+  --warm: #c08a6a;
+  --warm-soft: #fbf1ea;
+  --danger: #c4553b;
+  --danger-soft: #fbece8;
+  --ok: #2b5cbb;
+
+  /* 表面 */
+  --card: rgba(255, 255, 255, 0.74);
+  --card-strong: rgba(255, 255, 255, 0.9);
+  --card-solid: #ffffff;
+  --card-border: rgba(255, 255, 255, 0.92);
+  --card-inner: rgba(255, 255, 255, 0.6);
+
+  /* 形状 */
+  --r-xl: 26px;
+  --r-lg: 22px;
+  --r-md: 16px;
+  --r-sm: 12px;
+  --r-xs: 9px;
+  --r-pill: 999px;
+
+  /* 阴影 */
+  --shadow-card: 0 10px 30px rgba(42, 82, 145, 0.1), 0 2px 6px rgba(42, 82, 145, 0.04);
+  --shadow-card-soft: 0 6px 18px rgba(42, 82, 145, 0.07);
+  --shadow-btn: 0 10px 22px rgba(36, 83, 168, 0.26);
+  --shadow-tab: 0 -8px 26px rgba(42, 82, 145, 0.08);
+
+  /* 布局 */
+  --safe-x: 20px;
+  --tabbar-h: 76px;
+  --topbar-h: 52px;
+
+  /* 背景渐变 */
+  --page-bg:
+    radial-gradient(120% 52% at 82% -6%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 62%),
+    radial-gradient(88% 46% at 4% -4%, #d7e7fa, rgba(215, 231, 250, 0) 70%),
+    radial-gradient(80% 36% at 104% 42%, #e8f1fd, rgba(232, 241, 253, 0) 70%),
+    radial-gradient(92% 46% at -6% 102%, #dbe8fa, rgba(219, 232, 250, 0) 72%),
+    linear-gradient(168deg, #e4eefb 0%, #eff5fc 36%, #ebf2fa 64%, #e0eaf7 100%);
+
+  /* 字体 */
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+    "Noto Sans SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+}
+
+/* 字号三档：只缩放文字，不缩放间距
+   1rem = 16px（标准） / 17.9px（大字） / 19.8px（特大） */
+html[data-font="large"] { font-size: 17.9px; }
+html[data-font="xlarge"] { font-size: 19.8px; }
