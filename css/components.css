@@ -18,9 +18,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin-left: -10px;
+  width: 48px;
+  height: 48px;
+  margin-left: -12px;
   border-radius: 50%;
   color: var(--ink);
   transition: background 160ms ease, transform 160ms ease;
@@ -114,7 +114,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 54px;
+  height: 56px;
   padding: 0 26px;
   border-radius: var(--r-md);
   font-size: 1.0625rem;
@@ -154,24 +154,24 @@
 }
 
 .btn--block { display: flex; width: 100%; }
-.btn--sm { height: 42px; padding: 0 18px; font-size: 0.9375rem; border-radius: 13px; }
-.btn--xs { height: 34px; padding: 0 14px; font-size: 0.8125rem; border-radius: 11px; }
+.btn--sm { height: 46px; padding: 0 18px; font-size: 0.9375rem; border-radius: 13px; }
+.btn--xs { height: 38px; padding: 0 14px; font-size: 0.8125rem; border-radius: 11px; }
 .btn--lg { height: 58px; font-size: 1.0938rem; }
 
 .btn[disabled],
 .btn.is-disabled {
   cursor: default;
-  color: #f4f7fc;
-  background: #aebed4;
+  color: var(--disabled-ink);
+  background: var(--disabled-bg);
   box-shadow: none;
   pointer-events: none;
 }
 
 .btn--ghost[disabled],
 .btn--ghost.is-disabled {
-  color: var(--ink-4);
-  background: rgba(255, 255, 255, 0.5);
-  border-color: rgba(255, 255, 255, 0.7);
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.62);
+  border-color: rgba(31, 76, 158, 0.16);
 }
 
 .btn__ic { flex: none; display: flex; }
@@ -180,6 +180,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 44px;
   color: var(--primary);
   font-size: 0.875rem;
   font-weight: 500;
@@ -280,7 +281,7 @@
   justify-content: center;
   gap: 3px;
   color: var(--ink-3);
-  font-size: 0.7188rem;
+  font-size: 0.75rem;
   letter-spacing: 0.02em;
   transition: color 160ms ease, transform 160ms ease;
 }
@@ -363,6 +364,7 @@
 .overlay--center { align-items: center; padding: 28px; }
 
 .sheet {
+  position: relative;
   width: 100%;
   max-height: 84%;
   display: flex;
@@ -373,6 +375,34 @@
   box-shadow: 0 -16px 40px rgba(20, 40, 74, 0.18);
   transform: translateY(102%);
   transition: transform 280ms cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+/* 右上角可见关闭按钮：44×44，避开标题 */
+.sheet__close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 2px 8px rgba(42, 82, 145, 0.1);
+  transition: background 160ms ease, transform 140ms ease;
+}
+
+.sheet__close:active {
+  background: var(--primary-soft);
+  transform: scale(0.94);
+}
+
+.sheet__title,
+.sheet__sub {
+  padding: 0 44px;
 }
 
 .overlay.is-open .sheet { transform: none; }
@@ -533,7 +563,7 @@
 
 .field__label {
   display: block;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   margin-bottom: 7px;
   color: var(--ink);
@@ -541,7 +571,7 @@
 
 .field__input {
   width: 100%;
-  height: 48px;
+  height: 56px;
   padding: 0 14px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.95);
@@ -564,17 +594,19 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 22px;
-  padding: 0 9px;
+  height: 24px;
+  padding: 0 10px;
   border-radius: var(--r-pill);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--primary);
   background: var(--primary-soft);
   white-space: nowrap;
 }
 
 .badge--warm { color: var(--warm); background: var(--warm-soft); }
-.badge--muted { color: var(--ink-3); background: rgba(140, 153, 171, 0.12); }
+.badge--muted { color: var(--ink-2); background: rgba(95, 109, 124, 0.12); }
+.badge--danger { color: var(--danger-text); background: var(--danger-soft); }
 
 /* ---------------- 页面通用标题区 ---------------- */
 
@@ -614,6 +646,7 @@
   margin-top: 14px;
   text-align: center;
   font-size: 0.8125rem;
-  color: var(--ink-3);
+  font-weight: 500;
+  color: var(--ink-2);
   line-height: 1.6;
 }

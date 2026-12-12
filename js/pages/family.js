@@ -105,6 +105,89 @@
     return true;
   }
 
+  /* ---------------- 预览家属看到的内容（P10） ---------------- */
+
+  var previewApi = null;
+
+  function noonDose() {
+    return App.doseById('noon');
+  }
+
+  function dosePreviewText() {
+    var dose = noonDose();
+    if (!dose) return '今天还没有记录';
+    var when = dose.label + ' ' + dose.time;
+    if (dose.status === 'taken') return when + ' · 已记录（' + (dose.takenAt || dose.time) + '）';
+    if (dose.status === 'missed') return when + ' · 已记录为漏服';
+    if (dose.status === 'pending') return when + ' · 这顿还没记录';
+    return when + ' · 还没到时间';
+  }
+
+  function supplyPreviewText() {
+    var list = App.activeMeds();
+    if (!list.length) return '暂无在用药品';
+
+    var target = list[0];
+    list.forEach(function (m) {
+      if ((Number(m.daysLeft) || 0) < (Number(target.daysLeft) || 0)) target = m;
+    });
+    var days = Number(target.daysLeft) || 0;
+    if (days <= 7) return '最先用完：' + target.name + '，还剩 ' + days + ' 天';
+    return '药量还够 ' + days + ' 天';
+  }
+
+  function previewRow(label, icon, on, value) {
+    return (
+      '<div class="fam-prev__row' + (on ? '' : ' is-off') + '">' +
+        '<span class="fam-prev__ic">' + C.icon(icon, '', 22) + '</span>' +
+        '<div class="fam-prev__main">' +
+          '<span class="fam-prev__label">' + label + '</span>' +
+          '<span class="fam-prev__value">' +
+            (on ? value : '你未勾选这项，家人看不到') +
+          '</span>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function previewBody() {
+    var fam = App.state.family;
+
+    if (!fam.enabled) {
+      return (
+        '<div class="fam-prev fam-prev--off">' +
+          '<span class="fam-prev__lock">' + C.icon('lock', '', 28) + '</span>' +
+          '<p class="fam-prev__off">未开启授权</p>' +
+          '<p class="fam-prev__note">现在家人看不到你的任何用药信息。</p>' +
+        '</div>'
+      );
+    }
+
+    return (
+      '<div class="fam-prev">' +
+        previewRow('这顿有没有记录', 'utensils', !!fam.scopes.dose, dosePreviewText()) +
+        previewRow('药量快用完', 'cabinet', !!fam.scopes.supply, supplyPreviewText()) +
+        '<p class="fam-prev__note">这是家人能看到的全部内容（演示）。' +
+          '没有勾选的项目，家人看不到。</p>' +
+      '</div>'
+    );
+  }
+
+  function refreshPreview() {
+    if (!previewApi) return;
+    previewApi.root.innerHTML = previewBody();
+  }
+
+  function openPreview() {
+    previewApi = App.sheet({
+      title: '家人看到的内容',
+      sub: '演示预览 · 不含其他隐私信息',
+      body: previewBody(),
+      actions: [{ label: '知道了', kind: 'ghost' }],
+      onClose: function () { previewApi = null; }
+    });
+  }
+
   App.registerPage('family', {
     title: '家属协同',
 
@@ -134,6 +217,7 @@
               '<span class="switch' + (on ? ' is-on' : '') + '"></span>' +
             '</button>' +
           '</section>' +
+          '<p class="fam-note">开启后，家人只能看到你勾选的信息。</p>' +
 
           '<section class="card fam-card' + (on ? '' : ' is-disabled') + '" data-fam-block="scopes">' +
             headHtml('users', '可见范围') +
@@ -154,6 +238,10 @@
             '<div class="fam-levels">' + labelsHtml(level) + '</div>' +
           '</section>' +
 
+          '<button type="button" class="btn btn--soft btn--block fam-preview" data-preview>' +
+            C.icon('eye', 'btn__ic', 20) + '预览家属看到的内容' +
+          '</button>' +
+
           '<button type="button" class="btn btn--ghost fam-revoke" data-revoke>' +
             C.icon('shield', '', 22) + '收回授权' +
           '</button>' +
@@ -168,6 +256,7 @@
           App.state.family.enabled = !App.state.family.enabled;
           App.save();
           syncSwitch(root);
+          refreshPreview();
         });
       }
 
@@ -179,6 +268,7 @@
           App.state.family.scopes[key] = !App.state.family.scopes[key];
           App.save();
           syncScope(root, key);
+          refreshPreview();
         });
       });
 
@@ -193,6 +283,9 @@
           syncLevel(root);
         });
       });
+
+      var preview = root.querySelector('[data-preview]');
+      if (preview) preview.addEventListener('click', openPreview);
 
       var revoke = root.querySelector('[data-revoke]');
       if (revoke) {

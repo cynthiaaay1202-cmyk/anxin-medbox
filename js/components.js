@@ -273,7 +273,7 @@
           return (
             '<a class="tabbar__item' + (on ? ' is-active' : '') + '" href="' + t.href + '"' +
               (on ? ' aria-current="page"' : '') + '>' +
-              icon(t.icon, '', 25) +
+              icon(t.icon, '', 27) +
               '<span>' + t.label + '</span>' +
             '</a>'
           );

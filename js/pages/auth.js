@@ -73,8 +73,9 @@
           '</div>' +
 
           '<button type="button" class="btn btn--primary btn--block login-submit is-disabled" disabled data-submit>登录</button>' +
+          '<p class="login-tip">收不到验证码时，可让家人帮忙。</p>' +
+          '<button type="button" class="btn btn--ghost btn--block login-demo" data-demo>演示账号直接进入（无需验证码）</button>' +
           '<button type="button" class="login-help" data-help>登录遇到问题</button>' +
-          '<button type="button" class="login-demo" data-demo>使用演示账号直接进入</button>' +
         '</div>'
       );
     },
@@ -208,7 +209,7 @@
           body:
             '<div class="login-doc">' +
               '<p class="login-doc__p">演示环境不会发送真实短信：输入任意 11 位手机号，验证码填 1234 即可登录。</p>' +
-              '<p class="login-doc__p">收不到验证码时，可以点「使用演示账号直接进入」，或联系演示客服 400-000-0000。</p>' +
+              '<p class="login-doc__p">收不到验证码时，可以让家人帮忙，或点「演示账号直接进入（无需验证码）」。</p>' +
             '</div>',
           actions: [{ label: '知道了', kind: 'ghost' }]
         });

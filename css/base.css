@@ -200,7 +200,7 @@ input::placeholder { color: var(--ink-4); }
 
 .body { font-size: 0.9375rem; line-height: 1.55; }
 .small { font-size: 0.8125rem; line-height: 1.5; }
-.tiny { font-size: 0.75rem; line-height: 1.45; }
+.tiny { font-size: 0.8125rem; line-height: 1.5; }
 
 .muted { color: var(--ink-2); }
 .faint { color: var(--ink-3); }

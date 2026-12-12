@@ -7,24 +7,43 @@
 
   var C = window.Components;
 
-  function doseCard(dose) {
-    var isTaken = dose.status === 'taken';
-    var isUpcoming = dose.status === 'upcoming';
-    var medCount = (dose.medIds || []).length;
+  /* 状态胶囊：文字 + 图标 */
+  var STATE = {
+    taken: { text: '已吃', icon: 'checkCircle', cls: 'is-taken' },
+    pending: { text: '待吃', icon: 'utensils', cls: 'is-pending' },
+    upcoming: { text: '未到时间', icon: 'clock', cls: 'is-upcoming' },
+    missed: { text: '已漏服', icon: 'alert', cls: 'is-missed' }
+  };
 
-    var meta;
-    if (isTaken) {
-      meta = '<span class="dose-card__state">已吃</span>' + C.icon('checkCircle', 'dose-card__mark', 27);
-    } else if (isUpcoming) {
-      meta = '<span class="dose-card__state">还没到时间</span>' + C.icon('clock', 'dose-card__mark dose-card__mark--muted', 26);
-    } else {
-      meta =
-        '<span class="dose-card__state dose-card__state--pending">这顿待吃</span>' +
+  function statePill(dose) {
+    var st = STATE[dose.status] || STATE.upcoming;
+    return (
+      '<span class="dose-pill ' + st.cls + '">' +
+        C.icon(st.icon, 'dose-pill__ic', 16) +
+        '<span>' + st.text + '</span>' +
+      '</span>'
+    );
+  }
+
+  function doseCard(dose, currentId) {
+    var medCount = (dose.medIds || []).length;
+    var isPending = dose.status === 'pending';
+    var isCurrent = isPending && dose.id === currentId;
+
+    var extra = '';
+    if (isPending) {
+      extra =
         '<span class="dose-card__count"><b class="num">' + medCount + '</b> 种药</span>';
     }
 
+    var forgot = isPending
+      ? '<button type="button" class="dose-card__forgot" data-forgot="' + dose.id + '">' +
+          '这顿忘了吃？' +
+        '</button>'
+      : '';
+
     return (
-      '<article class="dose-card' + (isTaken ? ' is-taken' : '') + (isUpcoming ? ' is-upcoming' : '') +
+      '<article class="dose-card dose-card--' + dose.status + (isCurrent ? ' is-current' : '') +
         '" data-dose="' + dose.id + '" role="button" tabindex="0">' +
         '<div class="dose-card__icon">' + C.icon(dose.icon === 'moon' ? 'moon' : 'sunRise', '', 44) + '</div>' +
         '<div class="dose-card__main">' +
@@ -33,7 +52,10 @@
             '<span class="dose-card__time num">' + dose.time + '</span>' +
           '</div>' +
           '<div class="dose-card__rule"></div>' +
-          '<div class="dose-card__status">' + meta + '</div>' +
+          '<div class="dose-card__status">' +
+            '<div class="dose-card__status-line">' + statePill(dose) + extra + '</div>' +
+            forgot +
+          '</div>' +
         '</div>' +
       '</article>'
     );
@@ -49,6 +71,28 @@
     );
   }
 
+  /** 现在该吃：取第一顿待吃的药 */
+  function currentDose(doses) {
+    for (var i = 0; i < doses.length; i++) {
+      if (doses[i].status === 'pending') return doses[i];
+    }
+    return null;
+  }
+
+  function nowBanner(dose) {
+    var medCount = (dose.medIds || []).length;
+    return (
+      '<button type="button" class="home-now" data-go="/dose/' + dose.id + '">' +
+        '<span class="home-now__top">' +
+          '<span class="home-now__tag">现在该吃</span>' +
+          '<span class="home-now__go">去确认' + C.icon('chevronRight', 'home-now__arrow', 18) + '</span>' +
+        '</span>' +
+        '<span class="home-now__title">' + dose.label + ' · <span class="num">' + dose.time + '</span></span>' +
+        '<span class="home-now__sub">' + medCount + ' 种药，吃完点一下记好</span>' +
+      '</button>'
+    );
+  }
+
   App.registerPage('home', {
     title: '今日',
     tab: 'home',
@@ -58,22 +102,31 @@
       var doses = s.doses;
       var days = App.daysLeft();
       var noon = App.doseById('noon');
-      var noonDone = noon.status === 'taken';
+      var now = currentDose(doses);
 
       var timeline = '';
       doses.forEach(function (d, i) {
-        timeline += doseCard(d);
+        timeline += doseCard(d, now ? now.id : '');
         if (i < doses.length - 1) timeline += connector();
       });
 
       var actionBlock;
-      if (noonDone) {
+      if (noon.status === 'taken') {
         actionBlock =
           '<div class="home-action">' +
             '<h2 class="home-action__title">午饭后这顿已记好</h2>' +
             '<p class="home-action__sub">已记录 12:30 · 示例药 A、示例药 B</p>' +
             '<button type="button" class="btn btn--ghost home-action__btn" data-go="/report">' +
               C.icon('clipboard', '', 20) + '看看用药记录' +
+            '</button>' +
+          '</div>';
+      } else if (noon.status === 'missed') {
+        actionBlock =
+          '<div class="home-action">' +
+            '<h2 class="home-action__title">午饭后这顿已记录为漏服</h2>' +
+            '<p class="home-action__sub">是否补服，请以医生或药师的说明为准。</p>' +
+            '<button type="button" class="btn btn--ghost home-action__btn" data-go="/missed/noon">' +
+              C.icon('phone', '', 20) + '联系医生或药师' +
             '</button>' +
           '</div>';
       } else {
@@ -91,13 +144,15 @@
               '<h1 class="home-title">安心药匣</h1>' +
               '<p class="home-date">' + s.dateLabel + '</p>' +
             '</div>' +
-            '<div class="home-left-days">' +
+            '<button type="button" class="home-left-days" data-go="/supply" aria-label="查看疗程与余量">' +
               '<span class="home-left-days__label">还剩</span>' +
               '<b class="home-left-days__num num">' + days + '</b>' +
               '<span class="home-left-days__label">天药量</span>' +
-            '</div>' +
+              C.icon('chevronRight', 'home-left-days__arrow', 18) +
+            '</button>' +
           '</header>' +
 
+          (now ? nowBanner(now) : '') +
           '<section class="timeline" aria-label="今天的用药">' + timeline + '</section>' +
           actionBlock +
         '</div>'
@@ -137,12 +192,39 @@
             return;
           }
 
+          if (dose.status === 'missed') {
+            App.sheet({
+              title: dose.label + ' ' + dose.time,
+              sub: '已记录为漏服（演示数据）',
+              body:
+                '<p class="record-note">这顿已标记为漏服，记录已写入统计。' +
+                '能否补服、是否跳过，请以医生或药师的说明为准。</p>',
+              actions: [
+                {
+                  label: '联系医生或药师',
+                  kind: 'primary',
+                  onClick: function () { App.go('/missed/' + dose.id); }
+                },
+                { label: '知道了', kind: 'ghost' }
+              ]
+            });
+            return;
+          }
+
           if (dose.status === 'upcoming') {
-            App.toast('还没到 ' + dose.time + '，先别急着吃');
+            App.toast('还没到 ' + dose.time + '，先别急着吃（演示）');
             return;
           }
 
           App.go('/dose/' + dose.id);
+        });
+      });
+
+      /* 待吃卡片：这顿忘了吃？ → 漏服处置（不触发卡片跳转） */
+      Array.prototype.forEach.call(root.querySelectorAll('[data-forgot]'), function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          App.go('/missed/' + btn.getAttribute('data-forgot'));
         });
       });
     },

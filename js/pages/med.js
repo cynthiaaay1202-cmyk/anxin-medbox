@@ -58,11 +58,30 @@
   }
 
   function stockValue(med) {
+    var days = typeof med.daysLeft === 'number' ? med.daysLeft : null;
     if (typeof med.stock === 'number') {
       return '<span class="med-info__num">剩余 <b class="num">' + med.stock + '</b> 片</span>' +
+        (days !== null ? '<small>还够 <b class="num">' + days + '</b> 天</small>' : '') +
         '<small>效期待核对</small>';
     }
-    return '<span class="med-info__num">余量待核对</span><small>效期待核对</small>';
+    return '<span class="med-info__num">余量待核对</span>' +
+      (days !== null ? '<small>还够 <b class="num">' + days + '</b> 天</small>' : '') +
+      '<small>效期待核对</small>';
+  }
+
+  /** 余量 ≤7 天：警示胶囊 + 还够 N 天 */
+  function warnHtml(med) {
+    if (typeof med.daysLeft !== 'number' || med.daysLeft > 7 || !med.active) return '';
+    return (
+      '<div class="med-warn">' +
+        C.icon('alert', 'med-warn__ic', 20) +
+        '<div class="med-warn__main">' +
+          '<span class="badge badge--danger">余量不足</span>' +
+          '<p class="med-warn__text">按当前用法，还够 <b class="num">' + med.daysLeft +
+            '</b> 天，请提前准备或续方（演示）。</p>' +
+        '</div>' +
+      '</div>'
+    );
   }
 
   function chipGroup(label, group, values, selected) {
@@ -97,6 +116,7 @@
     var api = App.sheet({
       title: '改用法',
       sub: '演示数据 · 以核对后的用法为准',
+      dismissible: false,
       body:
         '<div class="med-sheet-cur">' +
           '<span class="med-sheet-cur__label">当前用法</span>' +
@@ -124,6 +144,7 @@
     var api = App.sheet({
       title: '补记录',
       sub: med.name + ' · 演示数据',
+      dismissible: false,
       body:
         '<div class="med-form">' +
           chipGroup('日期', 'date', ['今天', '昨天'], sel.date) +
@@ -181,6 +202,8 @@
             '</div>' +
           '</header>' +
 
+          warnHtml(med) +
+
           '<div class="med-acts">' +
             '<button type="button" class="med-act" data-act="usage">' +
               C.icon('pencil', '', 20) + '<span>改用法</span>' +
@@ -189,9 +212,6 @@
               '<span class="med-act__ic">' + C.icon('list', '', 20) +
                 C.icon('plus', 'med-act__plus', 10) +
               '</span><span>补记录</span>' +
-            '</button>' +
-            '<button type="button" class="med-act" data-act="stop">' +
-              C.icon('xCircle', '', 20) + '<span>停用</span>' +
             '</button>' +
           '</div>' +
 
@@ -221,6 +241,11 @@
               value: '<span>按已核对用法记录</span><small>来源：' + (med.source || '门诊处方') + '</small>'
             }) +
           '</section>' +
+
+          '<div class="med-danger">' +
+            '<button type="button" class="med-stop" data-act="stop">停用这个药</button>' +
+            '<p class="med-stop__note">停用后不再提醒这顿药，已记录的内容会保留。</p>' +
+          '</div>' +
         '</div>'
       );
     },

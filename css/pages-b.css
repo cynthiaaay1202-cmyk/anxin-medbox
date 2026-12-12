@@ -17,12 +17,21 @@
   background: rgba(255, 255, 255, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 4px 14px rgba(42, 82, 145, 0.06);
-  font-size: 0.8125rem;
-  line-height: 1.4;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
   color: var(--ink-2);
 }
 
 .dose-status .ic { flex: none; color: var(--primary); }
+
+.dose-status.is-missed {
+  color: var(--danger-text);
+  background: var(--danger-soft);
+  border-color: rgba(196, 85, 59, 0.18);
+}
+
+.dose-status.is-missed .ic { color: var(--danger-text); }
 
 .dose-list {
   display: flex;
@@ -63,10 +72,10 @@
   border-radius: var(--r-pill);
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 2px 6px rgba(42, 82, 145, 0.1);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   line-height: 1.4;
   letter-spacing: 0.02em;
-  color: var(--ink-3);
+  color: var(--ink-2);
   white-space: nowrap;
 }
 
@@ -141,19 +150,17 @@
 }
 
 .dose-eat {
-  align-self: flex-start;
-  min-width: 132px;
-  height: 60px;
-  padding: 0 28px;
-  border-radius: 30px;
+  width: 100%;
+  height: 56px;
+  border-radius: var(--r-md);
   font-size: 1.1875rem;
   letter-spacing: 0.06em;
 }
 
 .dose-snooze {
   width: 100%;
-  height: 52px;
-  border-radius: 18px;
+  height: 56px;
+  border-radius: var(--r-md);
   font-size: 1.0625rem;
   color: var(--ink);
 }
@@ -185,6 +192,79 @@
   display: flex;
   gap: 10px;
   margin-bottom: 24px;
+}
+
+/* 余量不足警示（P9） */
+.med-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--danger-soft);
+  border: 1px solid rgba(196, 85, 59, 0.18);
+}
+
+.med-warn__ic {
+  flex: none;
+  margin-top: 1px;
+  color: var(--danger-text);
+}
+
+.med-warn__main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.med-warn__text {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--danger-text);
+}
+
+.med-warn__text b { font-weight: 700; }
+
+.med-warn .badge--danger {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(196, 85, 59, 0.22);
+}
+
+/* 停用下沉到页面底部（P9） */
+.med-danger {
+  margin-top: 26px;
+  padding: 0 2px;
+}
+
+.med-stop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  border-radius: var(--r-md);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--danger-text);
+  transition: background 160ms ease, transform 140ms ease;
+}
+
+.med-stop:active {
+  background: rgba(196, 85, 59, 0.1);
+  transform: scale(0.985);
+}
+
+.med-stop__note {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-2);
 }
 
 .med-act {
@@ -280,8 +360,8 @@
 }
 
 .med-info__value small {
-  font-size: 0.75rem;
-  color: var(--ink-3);
+  font-size: 0.8125rem;
+  color: var(--ink-2);
 }
 
 .med-info__num b {
@@ -301,8 +381,8 @@
 
 .med-sheet-cur__label {
   display: block;
-  font-size: 0.75rem;
-  color: var(--ink-3);
+  font-size: 0.8125rem;
+  color: var(--ink-2);
 }
 
 .med-sheet-cur__text {
@@ -385,9 +465,9 @@
 
 .med-form__note {
   margin-top: 14px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 /* ---------------- 18 药匣 ---------------- */
@@ -607,9 +687,9 @@
 
 .cab-remind__sub {
   margin-top: 4px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .cab-remind__toggle {
@@ -626,9 +706,9 @@
 .cab-remind__note {
   margin-top: 12px;
   padding: 0 2px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 /* ---------------- 05 漏服处置 ---------------- */
@@ -725,9 +805,16 @@
 .missed-note {
   margin-top: 22px;
   padding: 0 4px;
-  font-size: 0.75rem;
-  line-height: 1.65;
-  color: var(--ink-3);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.missed-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .missed-foot .btn { width: 100%; }

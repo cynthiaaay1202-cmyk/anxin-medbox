@@ -65,6 +65,7 @@
     render: function (params) {
       var dose = findDose(params && params[0]);
       var taken = dose.status === 'taken';
+      var missed = dose.status === 'missed';
       var meds = (dose.medIds || [])
         .map(function (id) { return App.medById(id); })
         .filter(function (m) { return !!m; });
@@ -74,24 +75,39 @@
         sub: '<span class="num">' + dose.time + '</span> · 演示数据'
       });
 
-      var statusBar = taken
-        ? '<div class="dose-status">' + C.icon('checkCircle', '', 19) +
+      var statusBar = '';
+      if (taken) {
+        statusBar = '<div class="dose-status">' + C.icon('checkCircle', '', 19) +
             '<span>这顿已记录 ' + (dose.takenAt || dose.time) + '（演示数据）</span>' +
-          '</div>'
-        : '';
+          '</div>';
+      } else if (missed) {
+        statusBar = '<div class="dose-status is-missed">' + C.icon('alert', '', 19) +
+            '<span>这顿已记录为漏服（演示数据），是否补服请以医生或药师说明为准</span>' +
+          '</div>';
+      }
 
-      var footer = taken
-        ? '<div class="page__footer"><div class="dose-foot">' +
-            '<button type="button" class="btn btn--primary dose-eat" disabled>已记录</button>' +
-          '</div></div>'
-        : '<div class="page__footer"><div class="dose-foot">' +
-            '<button type="button" class="btn btn--primary dose-eat" data-act="eat">' +
+      var footer;
+      if (taken) {
+        footer = '<div class="page__footer"><div class="dose-foot">' +
+            '<button type="button" class="btn btn--primary btn--block dose-eat" disabled>已记录</button>' +
+          '</div></div>';
+      } else if (missed) {
+        footer = '<div class="page__footer"><div class="dose-foot">' +
+            '<button type="button" class="btn btn--primary btn--block dose-eat" disabled>已记录为漏服</button>' +
+            '<button type="button" class="btn btn--ghost btn--block dose-snooze" data-go="/missed/' + dose.id + '">' +
+              C.icon('phone', 'btn__ic', 21) + '联系医生或药师' +
+            '</button>' +
+          '</div></div>';
+      } else {
+        footer = '<div class="page__footer"><div class="dose-foot">' +
+            '<button type="button" class="btn btn--primary btn--block dose-eat" data-act="eat">' +
               C.icon('utensils', 'btn__ic', 22) + '吃了' +
             '</button>' +
-            '<button type="button" class="btn btn--ghost dose-snooze" data-act="snooze">' +
+            '<button type="button" class="btn btn--ghost btn--block dose-snooze" data-act="snooze">' +
               C.icon('bell', 'btn__ic', 21) + '晚点提醒 10 分钟' +
             '</button>' +
           '</div></div>';
+      }
 
       return (
         topbar +

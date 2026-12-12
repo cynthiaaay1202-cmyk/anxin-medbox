@@ -10,6 +10,30 @@
 
   var CHOICE = 'consult';
 
+  function pad2(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  function nowHHMM() {
+    var d = new Date();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  /** 路由参数优先；缺失时取第一顿待吃，再兜底午饭后 */
+  function findDose(params) {
+    var list = App.state.doses || [];
+    var id = params && params[0];
+    if (id) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === id) return list[i];
+      }
+    }
+    for (var j = 0; j < list.length; j++) {
+      if (list[j].status === 'pending') return list[j];
+    }
+    return App.doseById('noon') || list[0];
+  }
+
   function consultIcon() {
     return (
       '<svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" ' +
@@ -70,10 +94,21 @@
   App.registerPage('missed', {
     title: '漏服处置',
 
-    render: function () {
+    render: function (params) {
+      var dose = findDose(params);
+      var canMark = dose && dose.status === 'pending';
+      var markLabel = canMark
+        ? '记录为漏服'
+        : (dose && dose.status === 'missed' ? '已记录为漏服' : '这顿已不是待吃状态');
+
       /* 可补服 / 跳过 均未核对、不可选，进入时固定选中「咨询」 */
       return (
-        C.topbar({ title: '漏服处置' }) +
+        C.topbar({
+          title: '漏服处置',
+          sub: dose
+            ? '<span class="num">' + dose.time + '</span> · ' + dose.label + ' · 演示数据'
+            : '演示数据'
+        }) +
         '<div class="page__body missed-body">' +
           '<h1 class="missed-title">这顿药忘了吃，<br>现在怎么办？</h1>' +
           '<p class="missed-sub">当前没有已核对的漏服说明</p>' +
@@ -106,17 +141,24 @@
           '</section>' +
 
           '<p class="missed-note">演示内容不构成医学建议。能否补服、是否跳过，' +
-            '请以医生或药师的说明为准。</p>' +
+            '请以医生或药师的说明为准。「记录为漏服」只是把这一顿记下来，' +
+            '不会给出任何用药结论。</p>' +
         '</div>' +
         '<div class="page__footer"><div class="missed-foot">' +
           '<button type="button" class="btn btn--primary btn--block" data-act="contact">' +
             C.icon('phone', 'btn__ic', 21) + '联系医生或药师' +
           '</button>' +
+          '<button type="button" class="btn btn--ghost btn--block" data-act="mark-missed"' +
+            (canMark ? '' : ' disabled') + '>' +
+            markLabel +
+          '</button>' +
         '</div></div>'
       );
     },
 
-    mount: function (root) {
+    mount: function (root, params) {
+      var dose = findDose(params);
+
       if (App.state.missedChoice !== CHOICE) {
         App.state.missedChoice = CHOICE;
         App.save();
@@ -149,6 +191,34 @@
 
       var contact = root.querySelector('[data-act="contact"]');
       if (contact) contact.addEventListener('click', openContactSheet);
+
+      var mark = root.querySelector('[data-act="mark-missed"]');
+      if (mark && !mark.disabled) {
+        mark.addEventListener('click', function () {
+          if (!dose || dose.status !== 'pending') {
+            App.toast('这顿已不是待吃状态');
+            return;
+          }
+          App.confirm({
+            title: '记录这顿为漏服？',
+            text: '记录后，' + dose.label + ' ' + dose.time + ' 这顿会显示「已漏服」，' +
+              '并计入复诊统计。能不能补服，请以医生或药师的说明为准（演示）。',
+            okText: '记录为漏服',
+            onOk: function () {
+              if (dose.status !== 'pending') {
+                App.toast('这顿已不是待吃状态');
+                return;
+              }
+              dose.status = 'missed';
+              dose.missedAt = nowHHMM();
+              App.state.report.missed = (App.state.report.missed || 0) + 1;
+              App.save();
+              App.go('/home');
+              App.toast('已记录 ' + dose.time + ' 这顿漏服');
+            }
+          });
+        });
+      }
     }
   });
 })();

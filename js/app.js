@@ -120,6 +120,9 @@
     /* ---------------- 数据工具 ---------------- */
 
     save: function () {
+      if (this.state) {
+        try { this.state.lastSavedAt = new Date().toISOString(); } catch (e) { /* ignore */ }
+      }
       global.AnxinData.save(this.state);
     },
 
@@ -213,6 +216,9 @@
 
       ov.innerHTML =
         '<div class="sheet" role="dialog" aria-modal="true">' +
+          '<button type="button" class="sheet__close" data-sheet-close aria-label="关闭">' +
+            global.Components.icon('x', '', 20) +
+          '</button>' +
           '<div class="sheet__handle"></div>' +
           (opts.title ? '<div class="sheet__title">' + opts.title + '</div>' : '') +
           (opts.sub ? '<div class="sheet__sub">' + opts.sub + '</div>' : '') +
@@ -239,6 +245,10 @@
       ov.addEventListener('click', function (e) {
         if (e.target === ov) {
           if (opts.dismissible !== false) close();
+          return;
+        }
+        if (e.target.closest && e.target.closest('[data-sheet-close]')) {
+          close();
           return;
         }
         var btn = e.target.closest ? e.target.closest('[data-idx]') : null;

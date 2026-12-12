@@ -13,8 +13,10 @@
       onboardingDone: false,
       loggedIn: false,
       user: { phone: '', name: '演示用户' },
-      fontSize: 'standard',
+      // 适老化 P1：默认使用「大字」，首次打开即按老人可读的字号呈现
+      fontSize: 'large',
       dateLabel: '12月10日',
+      lastSavedAt: '',
 
       meds: [
         {

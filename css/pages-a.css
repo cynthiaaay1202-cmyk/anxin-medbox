@@ -271,7 +271,7 @@
 .login-code__btn {
   flex: none;
   min-width: 112px;
-  height: 48px;
+  height: 56px;
   padding: 0 14px;
   border-radius: 12px;
   border: 1.5px solid rgba(43, 92, 187, 0.5);
@@ -373,10 +373,18 @@
   margin-top: 20px;
 }
 
+.login-tip {
+  margin: 10px 2px 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
 .login-help {
   display: block;
   min-height: 44px;
-  margin: 14px auto 0;
+  margin: 8px auto 0;
   padding: 0 16px;
   font-size: 0.9375rem;
   color: var(--ink);
@@ -388,18 +396,13 @@
 }
 
 .login-demo {
-  display: block;
-  min-height: 44px;
-  margin: 0 auto;
-  padding: 0 14px;
-  font-size: 0.8125rem;
-  color: var(--primary);
-  opacity: 0.88;
-  transition: opacity 160ms ease;
-}
-
-.login-demo:active {
-  opacity: 0.55;
+  height: auto;
+  min-height: 56px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  white-space: normal;
+  line-height: 1.35;
+  text-align: center;
 }
 
 /* 登录页 / 协议浮层文本 */

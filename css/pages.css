@@ -30,12 +30,23 @@
   letter-spacing: 0.02em;
 }
 
+/* P9：剩余天数可点，进入疗程与余量 */
 .home-left-days {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 4px;
-  padding-top: 8px;
+  min-height: 48px;
+  margin: -8px -8px 0 0;
+  padding: 8px;
+  border-radius: 14px;
   white-space: nowrap;
+  color: var(--ink);
+  transition: background 160ms ease, transform 140ms ease;
+}
+
+.home-left-days:active {
+  background: rgba(255, 255, 255, 0.62);
+  transform: scale(0.97);
 }
 
 .home-left-days__label {
@@ -48,6 +59,81 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.01em;
+}
+
+.home-left-days__arrow {
+  flex: none;
+  color: var(--primary);
+}
+
+/* ---------------- 现在该吃（P3） ---------------- */
+
+.home-now {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(150deg, #3568c6 0%, #2a59b4 58%, #2452a6 100%);
+  box-shadow: 0 12px 26px rgba(36, 83, 168, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.home-now:active {
+  transform: scale(0.985);
+  box-shadow: 0 6px 16px rgba(36, 83, 168, 0.22);
+}
+
+.home-now__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-now__tag {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+  background: rgba(255, 255, 255, 0.94);
+  white-space: nowrap;
+}
+
+.home-now__go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 10px 0 14px;
+  border-radius: var(--r-pill);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--primary);
+  background: #fff;
+}
+
+.home-now__title {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.home-now__sub {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 /* ---------------- 时间线 ---------------- */
@@ -111,19 +197,91 @@
 
 .dose-card__status {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   min-height: 28px;
 }
 
-.dose-card__state {
-  font-size: 0.9375rem;
-  color: var(--ink-2);
-  letter-spacing: 0.01em;
+.dose-card__status-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 30px;
 }
 
-.dose-card__state--pending { color: var(--ink); font-weight: 500; }
+/* 状态胶囊：文字 + 图标 */
+.dose-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.dose-pill__ic { flex: none; }
+
+.dose-pill.is-taken {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.dose-pill.is-pending {
+  color: #fff;
+  background: linear-gradient(180deg, #3568c6, #2a59b4);
+  box-shadow: 0 4px 10px rgba(36, 83, 168, 0.24);
+}
+
+.dose-pill.is-upcoming {
+  color: var(--ink-2);
+  background: rgba(95, 109, 124, 0.12);
+}
+
+.dose-pill.is-missed {
+  color: var(--danger-text);
+  background: var(--danger-soft);
+}
+
+/* 当前待吃卡片：左侧 3px 主色强调条 */
+.dose-card.is-current::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 16px;
+  bottom: 16px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--primary);
+}
+
+.dose-card.is-current {
+  border-color: rgba(43, 92, 187, 0.28);
+  box-shadow: 0 10px 30px rgba(42, 82, 145, 0.14), 0 0 0 1px rgba(43, 92, 187, 0.12);
+}
+
+/* 漏服入口：整行可点，≥44px */
+.dose-card__forgot {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 2px 0 -8px;
+  padding: 0 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity 160ms ease;
+}
+
+.dose-card__forgot:active { opacity: 0.6; }
 
 .dose-card__count {
   display: flex;
@@ -140,11 +298,9 @@
   line-height: 1;
 }
 
-.dose-card__mark { color: var(--primary); }
-.dose-card__mark--muted { color: var(--ink-2); }
-
-.dose-card.is-upcoming .dose-card__label,
-.dose-card.is-upcoming .dose-card__state { color: var(--ink-2); }
+.dose-card.is-upcoming .dose-card__label {
+  color: var(--ink-2);
+}
 
 /* 时间线连接 */
 
@@ -207,7 +363,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 180px;
+  width: 100%;
   height: 64px;
   margin-top: 18px;
   border-radius: 18px;
