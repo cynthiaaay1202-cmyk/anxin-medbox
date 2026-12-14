@@ -300,31 +300,14 @@
     );
   }
 
-  /** 泡罩包装示意（一顿确认 / 药品卡使用） */
-  function blister(tone) {
-    var tint = tone === 'teal' ? '#cfe3e6' : '#dfe8f7';
-    var pill = '#f7fafd';
-    var cap = tone === 'teal' ? '#8fb9c0' : '#9db6dd';
-    var cells = '';
-    for (var r = 0; r < 4; r++) {
-      for (var c = 0; c < 2; c++) {
-        var cx = 42 + c * 40;
-        var cy = 34 + r * 34;
-        cells +=
-          '<ellipse cx="' + cx + '" cy="' + cy + '" rx="15" ry="12" fill="' + pill + '" stroke="' + tint + '" stroke-width="1.2"/>' +
-          '<ellipse cx="' + cx + '" cy="' + (cy - 3) + '" rx="10" ry="6" fill="#fff" opacity=".85"/>' +
-          (r === 2 && c === 1
-            ? '<ellipse cx="' + cx + '" cy="' + (cy + 1) + '" rx="12" ry="8" fill="' + cap + '" opacity=".55"/>'
-            : '');
-      }
-    }
+  /** 真实药品外观照片（演示图片，按药盒色调区分泡罩/椭圆片） */
+  function medPhoto(med, cls) {
+    var tone = med && med.tone;
+    var name = String((med && med.name) || '药品').replace(/"/g, '');
+    var src = 'assets/meds/' + (tone === 'teal' ? 'blister-oval.jpg' : 'blister-round.jpg');
     return (
-      '<svg class="blister-art" viewBox="0 0 124 174" fill="none" aria-hidden="true">' +
-        '<rect x="4" y="4" width="116" height="166" rx="16" fill="#f2f7fd" stroke="#e2ebf7" stroke-width="1.4"/>' +
-        '<rect x="12" y="12" width="100" height="150" rx="12" fill="#e9f1fb"/>' +
-        cells +
-        '<path d="M12 150h100" stroke="#dbe6f4" stroke-width="1"/>' +
-      '</svg>'
+      '<img class="med-photo' + (cls ? ' ' + cls : '') + '" src="' + src + '"' +
+        ' alt="' + name + '外观示意" loading="lazy" decoding="async">'
     );
   }
 
@@ -334,7 +317,7 @@
     topbar: topbar,
     tabbar: tabbar,
     sectionTitle: sectionTitle,
-    blister: blister,
+    medPhoto: medPhoto,
     TABS: TABS,
     Icons: Icons
   };

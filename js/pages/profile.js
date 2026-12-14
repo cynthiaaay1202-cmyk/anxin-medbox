@@ -50,12 +50,14 @@
     );
   }
 
-  function rowButton(iconName, label, action) {
+  function tileHtml(opts) {
     return (
-      '<button type="button" class="card profile-row" data-profile="' + action + '">' +
-        '<span class="profile-row__ic">' + C.icon(iconName, '', 22) + '</span>' +
-        '<span class="profile-row__label">' + label + '</span>' +
-        '<span class="profile-row__tail">' + C.icon('chevronRight', '', 20) + '</span>' +
+      '<button type="button" class="profile-tile' + (opts.danger ? ' is-danger' : '') + '"' +
+        ' data-profile="' + opts.action + '"' +
+        (opts.pressed === undefined ? '' : ' aria-pressed="' + opts.pressed + '"') + '>' +
+        '<span class="profile-tile__ic">' + C.icon(opts.icon, '', 26) + '</span>' +
+        '<span class="profile-tile__label">' + opts.label + '</span>' +
+        '<span class="profile-tile__value' + (opts.on ? ' is-on' : '') + '">' + opts.value + '</span>' +
       '</button>'
     );
   }
@@ -349,10 +351,21 @@
     render: function () {
       var s = App.state;
       var voiceOn = !!(s.settings && s.settings.voice);
+      var times = (s.settings && s.settings.times) || { morning: '07:30', noon: '12:30', night: '21:00' };
+      var records = ((s.report && s.report.taken) || 0) + ((s.report && s.report.missed) || 0);
+      var familyOn = !!(s.family && s.family.enabled);
 
       return (
         '<div class="page__body profile-body">' +
           '<h1 class="profile-title">我的</h1>' +
+
+          '<div class="card profile-account">' +
+            '<span class="profile-account__avatar">' + C.icon('user', '', 24) + '</span>' +
+            '<div class="profile-account__main">' +
+              '<span class="profile-account__phone">' + maskPhone(s.user && s.user.phone) + '</span>' +
+              '<span class="profile-account__sub">当前登录 · 演示账号</span>' +
+            '</div>' +
+          '</div>' +
 
           '<section class="card profile-fontcard" aria-label="字号设置">' +
             '<div class="profile-fontcard__head">' +
@@ -371,36 +384,34 @@
             '</div>' +
           '</section>' +
 
-          '<section class="profile-group" aria-label="提醒设置">' +
-            rowButton('clock', '提醒时段', 'times') +
-            '<div class="card profile-row profile-row--switch" role="button" tabindex="0"' +
-              ' data-profile="voice" aria-pressed="' + (voiceOn ? 'true' : 'false') + '">' +
-              '<span class="profile-row__ic">' + C.icon('speaker', '', 22) + '</span>' +
-              '<span class="profile-row__label">语音</span>' +
-              '<span class="switch' + (voiceOn ? ' is-on' : '') + '" data-voice-switch ' +
-                'aria-hidden="true"></span>' +
-            '</div>' +
-          '</section>' +
+          '<h2 class="profile-section">常用设置</h2>' +
+          '<div class="profile-grid">' +
+            tileHtml({
+              action: 'times', icon: 'clock', label: '提醒时段',
+              value: '早 ' + times.morning + '<br>中 ' + times.noon + ' · 晚 ' + times.night
+            }) +
+            tileHtml({
+              action: 'voice', icon: 'speaker', label: '语音提醒',
+              value: voiceOn ? '已开启' : '已关闭', on: voiceOn, pressed: voiceOn
+            }) +
+            tileHtml({
+              action: 'export', icon: 'doc', label: '记录与导出',
+              value: records ? records + ' 条记录' : '还没有记录'
+            }) +
+            tileHtml({
+              action: 'devices', icon: 'deviceBox', label: '设备与家属',
+              value: familyOn ? '家属可见' : '仅本机'
+            }) +
+          '</div>' +
 
-          '<section class="profile-group">' +
-            rowButton('doc', '记录与导出', 'export') +
-          '</section>' +
-
-          '<section class="profile-group">' +
-            rowButton('deviceBox', '设备与家属', 'devices') +
-          '</section>' +
-
-          '<section class="profile-group" aria-label="账号">' +
-            '<div class="card profile-account">' +
-              '<span class="profile-account__avatar">' + C.icon('user', '', 24) + '</span>' +
-              '<div class="profile-account__main">' +
-                '<span class="profile-account__phone">' + maskPhone(s.user && s.user.phone) + '</span>' +
-                '<span class="profile-account__sub">当前登录 · 演示账号</span>' +
-              '</div>' +
-            '</div>' +
-            rowButton('switchAccount', '切换账号', 'switch') +
-            rowButton('logout', '退出登录', 'logout') +
-          '</section>' +
+          '<h2 class="profile-section">账号</h2>' +
+          '<div class="profile-grid">' +
+            tileHtml({ action: 'switch', icon: 'switchAccount', label: '切换账号', value: '换个人使用' }) +
+            tileHtml({
+              action: 'logout', icon: 'logout', label: '退出登录',
+              value: '记录会保留', danger: true
+            }) +
+          '</div>' +
         '</div>'
       );
     },
@@ -428,25 +439,20 @@
       });
 
       /* 语音开关 */
-      var voiceRow = root.querySelector('[data-profile="voice"]');
-      var voiceSwitch = voiceRow.querySelector('[data-voice-switch]');
+      var voiceTile = root.querySelector('[data-profile="voice"]');
+      var voiceValue = voiceTile.querySelector('.profile-tile__value');
 
       function toggleVoice() {
         var on = !App.state.settings.voice;
         App.state.settings.voice = on;
         App.save();
-        voiceSwitch.classList.toggle('is-on', on);
-        voiceRow.setAttribute('aria-pressed', on ? 'true' : 'false');
+        voiceTile.setAttribute('aria-pressed', on ? 'true' : 'false');
+        voiceValue.textContent = on ? '已开启' : '已关闭';
+        voiceValue.classList.toggle('is-on', on);
         App.toast(on ? '语音提醒已开启' : '语音提醒已关闭');
       }
 
-      voiceRow.addEventListener('click', toggleVoice);
-      voiceRow.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-          e.preventDefault();
-          toggleVoice();
-        }
-      });
+      voiceTile.addEventListener('click', toggleVoice);
 
       /* 提醒时段 / 设备与家属 / 记录与导出 */
       root.querySelector('[data-profile="times"]').addEventListener('click', openTimesSheet);

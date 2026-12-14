@@ -21,7 +21,7 @@
     return (
       '<article class="card dose-med">' +
         '<div class="dose-med__art">' +
-          C.blister(med.tone) +
+          C.medPhoto(med) +
           '<span class="dose-med__tag">外观示意</span>' +
         '</div>' +
         '<div class="dose-med__main">' +

@@ -27,23 +27,6 @@
     return n + ' 片';
   }
 
-  function tabletArt() {
-    return (
-      '<svg class="med-pillart" viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
-        '<defs>' +
-          '<linearGradient id="medPillArt" x1="10" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse">' +
-            '<stop offset="0" stop-color="#ffffff"/>' +
-            '<stop offset="0.5" stop-color="#dce9fa"/>' +
-            '<stop offset="1" stop-color="#9cbbeb"/>' +
-          '</linearGradient>' +
-        '</defs>' +
-        '<circle cx="24" cy="24" r="15.4" fill="url(#medPillArt)" stroke="#b6ccea" stroke-width="1.2"/>' +
-        '<path d="M10.4 24h27.2" stroke="#9db6dd" stroke-width="1.4" stroke-linecap="round"/>' +
-        '<ellipse cx="19.4" cy="17.6" rx="5.6" ry="3.6" fill="#ffffff" opacity="0.6"/>' +
-      '</svg>'
-    );
-  }
-
   function infoRow(opts) {
     return (
       '<article class="card med-info">' +
@@ -226,7 +209,7 @@
               icon: 'shieldCheck',
               title: '药品外观',
               sub: '外观示意',
-              value: tabletArt() + '<small>' + (med.appearance || '圆形片剂') + '</small>'
+              value: C.medPhoto(med, 'med-photo--row') + '<small>' + (med.appearance || '圆形片剂') + '</small>'
             }) +
             infoRow({
               icon: 'calendarCheck',

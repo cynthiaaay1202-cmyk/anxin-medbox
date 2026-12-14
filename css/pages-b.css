@@ -53,8 +53,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 120px;
-  height: 162px;
+  width: 132px;
+  height: 132px;
+  overflow: hidden;
   border-radius: 18px;
   background: linear-gradient(160deg, #ffffff, #f4f9ff);
   box-shadow:
@@ -62,7 +63,11 @@
     0 5px 16px rgba(42, 82, 145, 0.08);
 }
 
-.dose-med__art .blister-art { width: 104px; height: auto; }
+.dose-med__art .med-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
 .dose-med__tag {
   position: absolute;
@@ -369,7 +374,19 @@
   font-weight: 700;
 }
 
-.med-pillart { width: 42px; height: 42px; }
+.med-photo {
+  display: block;
+  max-width: 100%;
+  object-fit: cover;
+  background: #eef4fc;
+}
+
+.med-photo--row {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
 
 .med-sheet-cur {
   margin-bottom: 14px;
