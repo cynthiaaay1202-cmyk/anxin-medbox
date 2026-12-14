@@ -1,6 +1,6 @@
 /* ============================================================
-   18 蓝牙连接中（药盒 / 身份牌）
-   3D 设备模型缓慢旋转 + 连接进度
+   18 蓝牙连接中 / 连接成功
+   一周药盒（7 天 × 早中晚 21 格）与身份牌的 3D 产品外观
    ============================================================ */
 
 (function () {
@@ -8,33 +8,52 @@
 
   var C = window.Components;
 
-  /* ---------------- 3D 模型 ---------------- */
+  var DAYS = ['一', '二', '三', '四', '五', '六', '日'];
+
+  /* ---------------- 3D 一周药盒 ---------------- */
 
   function box3d() {
+    var grid = DAYS.map(function (day, di) {
+      var cells = '';
+      for (var j = 0; j < 3; j++) {
+        var open = (di === 2 && j === 1) ? ' is-open' : '';
+        cells +=
+          '<i class="box-cell' + open + '">' +
+            '<s></s>' + (open ? '<s></s>' : '') +
+          '</i>';
+      }
+      return (
+        '<div class="box-row">' +
+          '<span class="box-day' + (di === 2 ? ' is-today' : '') + '">' + day + '</span>' +
+          cells +
+        '</div>'
+      );
+    }).join('');
+
     return (
       '<div class="box3d">' +
+        '<div class="box-face box-face--top">' +
+          '<div class="box-top-head"><span></span><b>早</b><b>中</b><b>晚</b></div>' +
+          '<div class="box-grid">' + grid + '</div>' +
+        '</div>' +
         '<div class="box-face box-face--front">' +
-          '<span class="box-band"></span>' +
-          '<div class="box-brand"><span class="box-mark">' + C.logo(18) + '</span>安心药匣</div>' +
-          '<div class="box-window"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-          '<div class="box-foot"><span class="box-led"></span>蓝牙药盒</div>' +
+          '<span class="box-strip"></span>' +
+          '<div class="box-brand"><span class="box-mark">' + C.logo(16) + '</span>安心药匣</div>' +
+          '<span class="box-sub">一周药盒 · 7 天 × 早中晚</span>' +
+          '<span class="box-foot"><span class="box-led"></span>蓝牙</span>' +
         '</div>' +
         '<div class="box-face box-face--back">' +
-          '<div class="box-sheet">' +
-            '<b>用药提醒</b>' +
-            '<span>早 07:30 · 1 片</span>' +
-            '<span>午 12:30 · 1 片</span>' +
-            '<span>晚 21:00 · 1 片</span>' +
-          '</div>' +
           '<div class="box-code"></div>' +
+          '<span class="box-back-text">早 07:30 · 午 12:30 · 晚 21:00 ｜ 演示</span>' +
         '</div>' +
-        '<div class="box-face box-face--left"><span class="box-side-text">安心药匣</span></div>' +
+        '<div class="box-face box-face--left"></div>' +
         '<div class="box-face box-face--right"><span class="box-usb"></span></div>' +
-        '<div class="box-face box-face--top"><span class="box-top-bt">' + C.icon('bluetooth', '', 14) + '</span></div>' +
         '<div class="box-face box-face--bottom"><span class="box-feet"><i></i><i></i><i></i><i></i></span></div>' +
       '</div>'
     );
   }
+
+  /* ---------------- 3D 身份牌 ---------------- */
 
   function card3d() {
     return (
@@ -49,6 +68,7 @@
           '<div class="card-name">王阿姨</div>' +
           '<div class="card-no num">AX 2026 0042</div>' +
           '<span class="card-chip"></span>' +
+          '<span class="card-shine" aria-hidden="true"></span>' +
         '</div>' +
         '<div class="card-face card-face--back">' +
           '<span class="card-stripe"></span>' +
@@ -63,7 +83,12 @@
     );
   }
 
-  /* ---------------- 页面 ---------------- */
+  /* ---------------- 连接中 ---------------- */
+
+  var TIMING = {
+    box: { pair: 1200, read: 3700, done: 7400 },
+    card: { pair: 1000, read: 3100, done: 6200 }
+  };
 
   App.registerPage('connect', {
     title: '连接设备',
@@ -77,8 +102,13 @@
         '<div class="page__body conn-body" data-conn="' + (isCard ? 'card' : 'box') + '">' +
           '<div class="conn-stage">' +
             '<div class="conn-rings" aria-hidden="true"><i></i><i></i><i></i></div>' +
+            '<span class="conn-burst" data-burst aria-hidden="true"></span>' +
             '<span class="conn-badge" aria-hidden="true">' + C.icon('bluetooth', '', 18) + '</span>' +
-            '<div class="conn-3d conn-3d--' + (isCard ? 'card' : 'box') + '">' + (isCard ? card3d() : box3d()) + '</div>' +
+            '<div class="conn-3d conn-3d--' + (isCard ? 'card' : 'box') + '" role="button" tabindex="0" ' +
+              'aria-label="点一下，看看' + name + '的反应" data-poke>' +
+              '<div class="conn-poke" data-poke-layer>' + (isCard ? card3d() : box3d()) + '</div>' +
+            '</div>' +
+            '<span class="conn-pokehint" data-pokehint aria-live="polite"></span>' +
             '<span class="conn-shadow" aria-hidden="true"></span>' +
           '</div>' +
 
@@ -96,7 +126,7 @@
           '</ol>' +
 
           '<button type="button" class="btn btn--ghost conn-cancel" data-cancel>取消连接</button>' +
-          '<p class="conn-tip">演示：连接过程为模拟，不会读取真实设备</p>' +
+          '<p class="conn-tip">连接过程约需几秒，请保持设备靠近手机</p>' +
         '</div>'
       );
     },
@@ -105,6 +135,7 @@
       var isCard = params[0] === 'card';
       var key = isCard ? 'card' : 'box';
       var name = isCard ? '身份牌' : '药盒';
+      var time = TIMING[key];
 
       var devs = App.state.devices || (App.state.devices = {});
       var timers = [];
@@ -112,7 +143,6 @@
 
       var title = root.querySelector('[data-conn-title]');
       var sub = root.querySelector('[data-conn-sub]');
-      var stage = root.querySelector('.conn-stage');
       var steps = root.querySelectorAll('.conn-step');
 
       function clearAll() {
@@ -147,16 +177,12 @@
         devs[key] = 'connected';
         App.save();
 
-        step(2, name + '已连接', '可以开始用药记录了');
-        if (stage) stage.classList.add('is-done');
-        var cancel = root.querySelector('[data-cancel]');
-        if (cancel) cancel.textContent = '返回设备列表';
+        step(2, '连接成功', isCard ? '身份牌已就绪' : '药盒已就绪');
 
         timers.push(setTimeout(function () {
           if (!root.isConnected) return;
-          App.go('/devices', true);
-          App.toast(name + '已连接');
-        }, 1000));
+          App.go('/connected/' + key, true);
+        }, 800));
       }
 
       function later(fn, ms) {
@@ -167,25 +193,117 @@
       }
 
       if (devs[key] === 'connected') {
-        finished = true;
-        step(2, name + '已连接', '当前已连接，可直接使用');
-        if (stage) stage.classList.add('is-done');
-        var c0 = root.querySelector('[data-cancel]');
-        if (c0) c0.textContent = '返回设备列表';
-      } else {
-        devs[key] = 'connecting';
-        App.save();
-
-        later(function () {
-          step(1, '找到' + name + '，正在配对…',
-            isCard ? '保持身份牌贴近手机背面' : '保持药盒靠近手机，不要合盖');
-        }, 900);
-
-        later(success, 2600);
+        App.go('/connected/' + key, true);
+        return;
       }
+
+      devs[key] = 'connecting';
+      App.save();
+
+      later(function () {
+        step(1, '找到' + name + '，正在配对…',
+          isCard ? '保持身份牌贴近手机背面' : '保持药盒靠近手机，不要合盖');
+      }, time.pair);
+
+      later(function () {
+        step(1, isCard ? '正在写入身份信息…' : '正在读取药盒信息…',
+          isCard ? '快好了，请不要移开' : '药盒正在转动，请稍等');
+      }, time.read);
+
+      later(success, time.done);
+
+      /* 点击模型：转一圈 + 波纹 + 小提示 */
+      var poke = root.querySelector('[data-poke]');
+      var pokeLayer = root.querySelector('[data-poke-layer]');
+      var burst = root.querySelector('[data-burst]');
+      var hint = root.querySelector('[data-pokehint]');
+      var hintTimer = null;
+
+      function doPoke() {
+        if (!pokeLayer) return;
+        pokeLayer.classList.remove('is-poked');
+        void pokeLayer.offsetWidth;
+        pokeLayer.classList.add('is-poked');
+
+        if (burst) {
+          burst.classList.remove('is-on');
+          void burst.offsetWidth;
+          burst.classList.add('is-on');
+        }
+
+        if (navigator.vibrate) {
+          try { navigator.vibrate(25); } catch (e) { /* ignore */ }
+        }
+
+        if (hint) {
+          hint.textContent = isCard ? '身份牌轻轻震了一下' : '药盒指示灯闪了一下';
+          hint.classList.add('is-on');
+          if (hintTimer) clearTimeout(hintTimer);
+          hintTimer = setTimeout(function () {
+            if (hint && root.isConnected) hint.classList.remove('is-on');
+          }, 1200);
+        }
+      }
+
+      poke.addEventListener('click', doPoke);
+      poke.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          doPoke();
+        }
+      });
 
       root.querySelector('[data-cancel]').addEventListener('click', function () {
         abort();
+        App.go('/devices', true);
+      });
+    }
+  });
+
+  /* ---------------- 连接成功 ---------------- */
+
+  App.registerPage('connected', {
+    title: '连接成功',
+
+    render: function (params) {
+      var isCard = params[0] === 'card';
+      var name = isCard ? '身份牌' : '药盒';
+
+      var rows = isCard
+        ? [['卡号', 'AX 2026 0042'], ['最近写入', '演示数据'], ['用途', '复诊时给医生看']]
+        : [['设备', '一周药盒 · 7 天 × 早中晚'], ['电量', (App.state.devices.boxBattery || 62) + '%'],
+           ['提醒', '早 07:30 · 中 12:30 · 晚 21:00']];
+
+      var info = rows.map(function (row) {
+        return '<div class="done-row"><span>' + row[0] + '</span><b>' + row[1] + '</b></div>';
+      }).join('');
+
+      return (
+        '<div class="page__body done-body">' +
+          '<div class="done-hero">' +
+            '<span class="done-halo"></span>' +
+            '<span class="done-check">' + C.icon('checkCircle', '', 40) + '</span>' +
+          '</div>' +
+          '<h1 class="done-title">连接成功</h1>' +
+          '<p class="done-sub">' + name + '已连接，' +
+            (isCard ? '复诊时带上它' : '可以开始记录用药了') + '</p>' +
+
+          '<div class="done-stage">' +
+            '<div class="conn-3d conn-3d--' + (isCard ? 'card' : 'box') + ' done-3d">' +
+              (isCard ? card3d() : box3d()) +
+            '</div>' +
+            '<span class="conn-shadow" aria-hidden="true"></span>' +
+          '</div>' +
+
+          '<div class="done-info">' + info + '</div>' +
+          '<button type="button" class="btn btn--primary btn--block done-btn" data-done-go>完成</button>' +
+          '<p class="done-tip">演示：连接结果为模拟</p>' +
+        '</div>'
+      );
+    },
+
+    mount: function (root) {
+      root.querySelector('[data-done-go]').addEventListener('click', function () {
         App.go('/devices', true);
       });
     }
