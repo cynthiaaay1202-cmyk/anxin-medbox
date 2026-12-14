@@ -790,3 +790,126 @@
   font-weight: 500;
   color: var(--ink-2);
 }
+
+/* ---------------- 引导：拍照识别药盒 ---------------- */
+
+.guide-scan__box[hidden],
+.guide-scan__result[hidden] {
+  display: none;
+}
+
+.guide-scan__box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(43, 92, 187, 0.34);
+  background: rgba(255, 255, 255, 0.62);
+  cursor: pointer;
+}
+
+.guide-scan__box:active {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.guide-scan__ic {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.guide-scan__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-scan__title {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.guide-scan__sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.guide-scan__result {
+  margin-top: 10px;
+}
+
+.guide-scan__preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(31, 76, 158, 0.1);
+}
+
+.guide-scan__thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #eef4fc;
+}
+
+.guide-scan__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.guide-scan__pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: scanPulse 1s ease-in-out infinite;
+}
+
+@keyframes scanPulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.guide-scan__ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #2f7d5b;
+}
+
+.guide-scan__okic {
+  color: #2f7d5b;
+}
+
+.guide-scan__again {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 4px;
+  font-size: 0.8125rem;
+  color: var(--primary);
+  text-decoration: underline;
+}

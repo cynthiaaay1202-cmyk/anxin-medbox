@@ -18,7 +18,7 @@
     var tone = med.tone === 'teal' ? 'teal' : 'blue';
     return (
       '<article class="card card--tap cab-med" role="button" tabindex="0" data-go="/med/' + med.id + '">' +
-        '<span class="cab-med__ic cab-med__ic--' + tone + '">' + C.icon('tablet', '', 23) + '</span>' +
+        '<span class="cab-med__ic cab-med__ic--' + tone + '">' + C.medPhoto(med, 'cab-med__photo') + '</span>' +
         '<div class="cab-med__main">' +
           '<h2 class="cab-med__name">' + med.name + '</h2>' +
           '<p class="cab-med__usage">' + (med.usage || '用法待核对') + '</p>' +

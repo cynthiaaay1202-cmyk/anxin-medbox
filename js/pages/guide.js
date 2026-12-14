@@ -47,6 +47,28 @@
     { label: '2 片', value: 2 }
   ];
 
+  /* ---------------- 拍照识别（演示） ---------------- */
+
+  var RECOGNIZED = { morning: '降压药', noon: '降糖药', night: '钙片' };
+
+  var KEYWORDS = [
+    { k: '降压', v: '降压药' },
+    { k: '降糖', v: '降糖药' },
+    { k: '血糖', v: '降糖药' },
+    { k: '钙', v: '钙片' },
+    { k: '他汀', v: '他汀' },
+    { k: '阿司匹林', v: '阿司匹林' },
+    { k: '维生素', v: '维生素' }
+  ];
+
+  function guessName(fileName, period) {
+    var n = String(fileName || '');
+    for (var i = 0; i < KEYWORDS.length; i++) {
+      if (n.indexOf(KEYWORDS[i].k) >= 0) return KEYWORDS[i].v;
+    }
+    return RECOGNIZED[period.id] || period.presets[0];
+  }
+
   /* ---------------- 数据 ---------------- */
 
   function findDose(id) {
@@ -183,6 +205,19 @@
         progressHtml(step) +
         '<h1 class="guide-q">' + period.title + '</h1>' +
         '<p class="guide-hint">一次只加一种，跟着提示做就好。演示用药，实际以药盒和医生说明为准。</p>' +
+
+        '<section class="guide-block guide-scan">' +
+          '<h2 class="guide-label">拍照识别药盒</h2>' +
+          '<label class="guide-scan__box" data-scan-box>' +
+            '<input type="file" accept="image/*" capture="environment" data-photo hidden>' +
+            '<span class="guide-scan__ic">' + C.icon('camera', '', 24) + '</span>' +
+            '<span class="guide-scan__main">' +
+              '<span class="guide-scan__title">拍药盒正面，自动填好药名</span>' +
+              '<span class="guide-scan__sub">演示识别 · 照片只用于本次识别，不保存</span>' +
+            '</span>' +
+          '</label>' +
+          '<div class="guide-scan__result" data-scan-result hidden></div>' +
+        '</section>' +
 
         '<section class="guide-block">' +
           '<h2 class="guide-label">药名</h2>' +
@@ -365,6 +400,61 @@
           });
         });
       });
+
+      /* 拍照识别药盒（演示） */
+      var photo = root.querySelector('[data-photo]');
+      var scanBox = root.querySelector('[data-scan-box]');
+      var scanResult = root.querySelector('[data-scan-result]');
+      var scanTimer = null;
+
+      function scanPreview(url) {
+        scanBox.hidden = true;
+        scanResult.hidden = false;
+        scanResult.innerHTML =
+          '<div class="guide-scan__preview">' +
+            '<img class="guide-scan__thumb" src="' + url + '" alt="药盒照片预览" onerror="this.style.display=&quot;none&quot;">' +
+            '<div class="guide-scan__main">' +
+              '<span class="guide-scan__status"><i class="guide-scan__pulse"></i>正在识别药盒…</span>' +
+              '<span class="guide-scan__sub">马上就好</span>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function scanDone(fileName, url) {
+        if (!document.body.contains(root)) return;
+        var name = guessName(fileName, period);
+        scanResult.innerHTML =
+          '<div class="guide-scan__preview">' +
+            '<img class="guide-scan__thumb" src="' + url + '" alt="药盒照片预览" onerror="this.style.display=&quot;none&quot;">' +
+            '<div class="guide-scan__main">' +
+              '<span class="guide-scan__ok">' + C.icon('checkCircle', 'guide-scan__okic', 16) +
+                '识别到：' + name + '（演示）</span>' +
+              '<span class="guide-scan__sub">请核对药盒上的药名，不对可以直接改</span>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="guide-scan__again" data-rescan>重新拍照</button>';
+
+        input.value = name;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        App.toast('已识别：' + name + '，请核对');
+      }
+
+      if (photo) {
+        photo.addEventListener('change', function () {
+          var file = photo.files && photo.files[0];
+          if (!file) return;
+          var url = window.URL.createObjectURL(file);
+          scanPreview(url);
+          if (scanTimer) clearTimeout(scanTimer);
+          scanTimer = setTimeout(function () { scanDone(file.name || '', url); }, 1200);
+        });
+      }
+
+      if (scanResult) {
+        scanResult.addEventListener('click', function (e) {
+          if (e.target.closest && e.target.closest('[data-rescan]')) photo.click();
+        });
+      }
 
       next.addEventListener('click', function () {
         if (next.disabled) return;
