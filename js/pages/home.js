@@ -98,15 +98,27 @@
   var TIPS = [
     {
       target: '[data-tip="now"]',
-      text: '「现在该吃」会告诉你这一顿吃什么、几点吃，点它去确认。'
+      text: '这里是「现在该吃」：告诉你这顿吃什么、几点吃。点它去确认。'
     },
     {
       target: '[data-tip="list"] .dose-card',
-      text: '早、中、晚三顿都排在这里；吃完点一下，记录就记好了。'
+      text: '早、中、晚三顿都排在这里；吃完点一下卡片，就记好了。'
     },
     {
-      target: '.tabbar',
-      text: '底部四个入口：今日看今天，药匣看所有药，复诊看记录，我的改字体、提醒和账号。'
+      target: '.tabbar__item:nth-child(1)',
+      text: '「今日」：每天先看这一页，看现在该吃哪顿。'
+    },
+    {
+      target: '.tabbar__item:nth-child(2)',
+      text: '「药匣」：所有药、用法，还有药还够几天。'
+    },
+    {
+      target: '.tabbar__item:nth-child(3)',
+      text: '「复诊」：把最近的记录带给医生看。'
+    },
+    {
+      target: '.tabbar__item:nth-child(4)',
+      text: '「我的」：字体大小、提醒时间、账号都在这。'
     }
   ];
 
@@ -120,61 +132,69 @@
     layer.className = 'tips-layer';
     layer.innerHTML =
       '<span class="tips-ring" aria-hidden="true"></span>' +
-      '<div class="tips-card" role="dialog" aria-label="新手指引">' +
-        '<p class="tips-card__text"></p>' +
-        '<div class="tips-card__foot">' +
-          '<span class="tips-card__step"></span>' +
-          '<button type="button" class="tips-card__next">下一步</button>' +
+      '<div class="tips-bubble" role="dialog" aria-label="新手指引">' +
+        '<i class="tips-bubble__arrow" aria-hidden="true"></i>' +
+        '<p class="tips-bubble__text"></p>' +
+        '<div class="tips-bubble__foot">' +
+          '<button type="button" class="tips-bubble__skip">跳过</button>' +
+          '<span class="tips-bubble__step"></span>' +
+          '<button type="button" class="tips-bubble__next">下一步</button>' +
         '</div>' +
-        '<button type="button" class="tips-card__skip">跳过提示</button>' +
       '</div>';
 
     root.appendChild(layer);
 
     var ring = layer.querySelector('.tips-ring');
-    var textEl = layer.querySelector('.tips-card__text');
-    var stepEl = layer.querySelector('.tips-card__step');
-    var next = layer.querySelector('.tips-card__next');
+    var bubble = layer.querySelector('.tips-bubble');
+    var arrow = layer.querySelector('.tips-bubble__arrow');
+    var textEl = layer.querySelector('.tips-bubble__text');
+    var stepEl = layer.querySelector('.tips-bubble__step');
+    var next = layer.querySelector('.tips-bubble__next');
     var idx = 0;
 
     if (body) body.classList.add('is-tips-lock');
 
-    function targetOf(item) {
-      return document.querySelector(item.target) ||
-        document.querySelector('[data-tip="list"]') ||
-        document.querySelector('.page__body');
-    }
-
     function place() {
       var item = TIPS[idx];
-      var target = targetOf(item);
+      var target = document.querySelector(item.target);
       if (!target) return;
-      var tabbar = document.querySelector('.tabbar');
-      if (tabbar) tabbar.classList.remove('is-tip-hl');
 
-      if (item.target === '.tabbar') {
-        /* Tab 栏贴底且层级更高：用自身的虚线描边高亮，避免被盖住 */
-        ring.style.display = 'none';
-        if (tabbar) tabbar.classList.add('is-tip-hl');
-      } else {
-        ring.style.display = '';
-        var r = target.getBoundingClientRect();
-        ring.style.top = (r.top - 4) + 'px';
-        ring.style.left = (r.left - 4) + 'px';
-        ring.style.width = (r.width + 8) + 'px';
-        ring.style.height = (r.height + 8) + 'px';
-      }
+      var r = target.getBoundingClientRect();
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+
+      /* 虚线框贴住目标控件 */
+      ring.style.top = (r.top - 6) + 'px';
+      ring.style.left = (r.left - 6) + 'px';
+      ring.style.width = (r.width + 12) + 'px';
+      ring.style.height = (r.height + 12) + 'px';
+
       textEl.textContent = item.text;
       stepEl.textContent = (idx + 1) + ' / ' + TIPS.length;
       next.textContent = idx === TIPS.length - 1 ? '知道了' : '下一步';
+
+      /* 气泡贴着控件：空间够就放下方，否则放上方 */
+      var w = Math.min(272, vw - 24);
+      bubble.style.width = w + 'px';
+      var bh = bubble.offsetHeight;
+      var below = r.top < vh * 0.56;
+      var left = Math.min(Math.max(r.left + r.width / 2 - w / 2, 12), vw - w - 12);
+      var top = below ? r.bottom + 14 : r.top - bh - 14;
+      if (top + bh > vh - 12) top = vh - bh - 12;
+      if (top < 10) top = 10;
+
+      bubble.style.left = left + 'px';
+      bubble.style.top = top + 'px';
+      bubble.classList.toggle('is-above', !below);
+
+      var arrowX = Math.min(Math.max(r.left + r.width / 2 - left - 6, 14), w - 26);
+      arrow.style.left = arrowX + 'px';
     }
 
     function finish() {
       App.state.tipsDone = true;
       App.save();
       if (body) body.classList.remove('is-tips-lock');
-      var tabbar = document.querySelector('.tabbar');
-      if (tabbar) tabbar.classList.remove('is-tip-hl');
       layer.classList.add('is-out');
       setTimeout(function () {
         if (layer.parentNode) layer.parentNode.removeChild(layer);
@@ -190,7 +210,7 @@
       place();
     });
 
-    layer.querySelector('.tips-card__skip').addEventListener('click', finish);
+    layer.querySelector('.tips-bubble__skip').addEventListener('click', finish);
 
     window.addEventListener('resize', place);
 
@@ -267,7 +287,12 @@
           '<header class="home-head">' +
             '<div class="home-head__left">' +
               '<h1 class="home-title">安心药匣</h1>' +
-              '<p class="home-date">' + s.dateLabel + '</p>' +
+              '<div class="home-head__meta">' +
+                '<p class="home-date">' + s.dateLabel + '</p>' +
+                '<button type="button" class="home-bell" data-bell aria-label="预览吃药提醒">' +
+                  C.icon('bell', '', 15) + '<span>提醒</span>' +
+                '</button>' +
+              '</div>' +
             '</div>' +
             '<button type="button" class="home-left-days" data-go="/supply" aria-label="查看疗程与余量">' +
               '<span class="home-left-days__label">还剩</span>' +
@@ -352,6 +377,19 @@
           App.go('/missed/' + btn.getAttribute('data-forgot'));
         });
       });
+
+      /* 提醒预览：打开轻柔的闹钟提醒页 */
+      var bell = root.querySelector('[data-bell]');
+      if (bell) {
+        bell.addEventListener('click', function () {
+          var target = currentDose(App.state.doses) || (App.state.doses || [])[0];
+          if (!target) {
+            App.toast('今天还没有用药安排');
+            return;
+          }
+          App.go('/alarm/' + target.id);
+        });
+      }
 
       showHomeTips(root);
     },

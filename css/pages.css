@@ -423,7 +423,58 @@
   color: var(--ink-3);
 }
 
-/* ---------------- 首页首次进入的小灰字提示 ---------------- */
+/* ---------------- 首页：提醒入口 ---------------- */
+
+.home-head__left {
+  min-width: 0;
+}
+
+.home-title {
+  white-space: nowrap;
+}
+
+.home-head__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  min-width: 0;
+}
+
+.home-date,
+.home-bell {
+  white-space: nowrap;
+}
+
+/* 特大字号下「提醒」只留铃铛图标，避免挤压标题与天数 */
+html[data-font="xlarge"] .home-bell span {
+  display: none;
+}
+
+.home-head__meta .home-date {
+  margin-top: 0;
+}
+
+.home-bell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(31, 76, 158, 0.12);
+}
+
+.home-bell:active {
+  transform: scale(0.97);
+  background: rgba(255, 255, 255, 0.96);
+}
+
+/* ---------------- 首次进入：贴着控件的小灰字气泡 ---------------- */
 
 .page__body.is-tips-lock {
   overflow: hidden;
@@ -432,7 +483,7 @@
 .tips-layer {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 46;
   opacity: 0;
   pointer-events: none;
 }
@@ -452,71 +503,254 @@
   border-radius: 18px;
   border: 2px dashed rgba(95, 109, 124, 0.5);
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.5);
-  transition: top 220ms ease, left 220ms ease, width 220ms ease, height 220ms ease;
+  transition: top 200ms ease, left 200ms ease, width 200ms ease, height 200ms ease;
 }
 
-.tips-card {
+.tips-bubble {
   position: fixed;
-  left: 14px;
-  right: 14px;
-  bottom: calc(var(--tabbar-h, 84px) + 14px);
-  padding: 14px 16px 8px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(255, 255, 255, 0.98);
-  box-shadow: 0 12px 30px rgba(24, 49, 92, 0.16);
+  padding: 12px 14px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(31, 76, 158, 0.1);
+  box-shadow: 0 12px 28px rgba(24, 49, 92, 0.16);
   pointer-events: auto;
+  transition: top 200ms ease, left 200ms ease;
 }
 
-.tips-card__text {
+.tips-bubble__text {
   font-size: 0.8125rem;
-  line-height: 1.7;
+  line-height: 1.65;
   color: var(--ink-2);
 }
 
-.tips-card__foot {
+.tips-bubble__foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   margin-top: 10px;
 }
 
-.tips-card__step {
+.tips-bubble__skip {
+  min-height: 40px;
+  padding: 0 4px;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  text-decoration: underline;
+}
+
+.tips-bubble__step {
+  margin-left: auto;
   font-size: 0.75rem;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
 
-.tips-card__next {
+.tips-bubble__next {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 16px;
   border-radius: var(--r-pill);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #fff;
   background: linear-gradient(180deg, #3568c6, #2a59b4);
   box-shadow: 0 6px 14px rgba(36, 83, 168, 0.22);
 }
 
-.tips-card__next:active {
+.tips-bubble__next:active {
   transform: scale(0.98);
 }
 
-.tips-card__skip {
+.tips-bubble__arrow {
+  position: absolute;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-left: 1px solid rgba(31, 76, 158, 0.1);
+  border-top: 1px solid rgba(31, 76, 158, 0.1);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.tips-bubble.is-above .tips-bubble__arrow {
+  top: auto;
+  bottom: -6px;
+  border-left: 0;
+  border-top: 0;
+  border-right: 1px solid rgba(31, 76, 158, 0.1);
+  border-bottom: 1px solid rgba(31, 76, 158, 0.1);
+}
+
+/* ---------------- 吃药提醒（轻柔闹钟页） ---------------- */
+
+.alarm-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 20px 12px;
+  text-align: center;
+}
+
+.alarm-body::before {
+  content: '';
+  position: absolute;
+  top: -90px;
+  left: 50%;
+  width: 320px;
+  height: 320px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(43, 92, 187, 0.1), rgba(43, 92, 187, 0) 68%);
+  pointer-events: none;
+}
+
+.alarm-clock {
+  margin-top: 10px;
+}
+
+.alarm-clock__time {
   display: block;
-  min-height: 34px;
-  margin: 2px auto 0;
-  padding: 0 10px;
-  font-size: 0.75rem;
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.alarm-clock__date {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.alarm-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 210px;
+  height: 210px;
+}
+
+.alarm-wave {
+  position: absolute;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(43, 92, 187, 0.2), rgba(43, 92, 187, 0) 70%);
+  border: 1px solid rgba(43, 92, 187, 0.12);
+  animation: alarm-wave 3.6s ease-out infinite;
+}
+
+.alarm-wave--2 { animation-delay: 1.2s; }
+.alarm-wave--3 { animation-delay: 2.4s; }
+
+@keyframes alarm-wave {
+  0% { transform: scale(0.72); opacity: 0.6; }
+  70% { opacity: 0.14; }
+  100% { transform: scale(1.62); opacity: 0; }
+}
+
+.alarm-bell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: linear-gradient(160deg, #ffffff, #edf4ff);
+  box-shadow: 0 14px 34px rgba(36, 83, 168, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  animation: alarm-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes alarm-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.alarm-title {
+  margin-top: 6px;
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.alarm-sub {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.alarm-list {
+  width: 100%;
+  margin-top: 18px;
+  padding: 4px 16px;
+}
+
+.alarm-med {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.alarm-med:last-child { border-bottom: 0; }
+
+.alarm-med__name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.alarm-med__dose {
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+.alarm-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--primary);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(31, 76, 158, 0.12);
+}
+
+.alarm-sound.is-off {
+  color: var(--ink-3);
+}
+
+.alarm-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.alarm-dismiss {
+  min-height: 44px;
+  font-size: 0.875rem;
   color: var(--ink-3);
   text-decoration: underline;
 }
 
-.tabbar.is-tip-hl {
-  outline: 2px dashed rgba(95, 109, 124, 0.5);
-  outline-offset: -7px;
+.alarm-body--empty {
+  justify-content: center;
 }
