@@ -172,7 +172,7 @@
     render: function () {
       var s = App.state;
       if (!s.devices) {
-        s.devices = { box: 'connected', bp: 'disconnected', card: 'connecting', boxBattery: 62 };
+        s.devices = { box: 'disconnected', bp: 'disconnected', card: 'disconnected', boxBattery: 62 };
       }
 
       return (
@@ -214,11 +214,14 @@
           openInfo(key);
           return;
         }
-        if (st === 'connecting') {
-          /* 身份牌允许手动点击立即完成 */
-          if (key === 'card') connect('card', root, true);
+
+        /* 药盒 / 身份牌：进入 3D 连接页 */
+        if (key === 'box' || key === 'card') {
+          App.go('/connect/' + key);
           return;
         }
+
+        if (st === 'connecting') return;
         startConnect(key, root);
       });
     }

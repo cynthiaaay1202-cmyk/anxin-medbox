@@ -1,0 +1,595 @@
+/* ============================================================
+   18 蓝牙连接中：3D 药盒 / 身份牌
+   ============================================================ */
+
+.conn-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 20px 26px;
+}
+
+/* ---------------- 舞台 ---------------- */
+
+.conn-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 300px;
+  margin-top: 4px;
+}
+
+.conn-rings {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.conn-rings i {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 1px solid rgba(43, 92, 187, 0.18);
+  animation: connRing 3s ease-out infinite;
+}
+
+.conn-rings i:nth-child(2) { animation-delay: 1s; }
+.conn-rings i:nth-child(3) { animation-delay: 2s; }
+
+@keyframes connRing {
+  0% { transform: scale(0.62); opacity: 0.7; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+
+.conn-badge {
+  position: absolute;
+  top: 46px;
+  right: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: #fff;
+  box-shadow: 0 8px 18px rgba(31, 76, 158, 0.18);
+  animation: connBadge 2.4s ease-in-out infinite;
+}
+
+@keyframes connBadge {
+  0%, 100% { transform: translateY(0); opacity: 0.9; }
+  50% { transform: translateY(-4px); opacity: 1; }
+}
+
+.conn-shadow {
+  position: absolute;
+  bottom: 34px;
+  width: 132px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(31, 76, 158, 0.22), rgba(31, 76, 158, 0) 72%);
+}
+
+.conn-3d {
+  position: relative;
+  perspective: 900px;
+}
+
+.conn-3d--box {
+  width: 150px;
+  height: 118px;
+}
+
+.conn-3d--card {
+  width: 196px;
+  height: 124px;
+}
+
+/* ---------------- 3D 药盒 ---------------- */
+
+.box3d {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: connSpinBox 16s linear infinite;
+}
+
+@keyframes connSpinBox {
+  from { transform: rotateX(-12deg) rotateY(0deg); }
+  to { transform: rotateX(-12deg) rotateY(360deg); }
+}
+
+.box-face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 8px;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.box-face--front,
+.box-face--back,
+.box-face--left,
+.box-face--right {
+  width: 150px;
+  height: 118px;
+  margin: -59px 0 0 -75px;
+}
+
+.box-face--front { transform: translateZ(75px); background: linear-gradient(180deg, #ffffff 0%, #f2f7ff 100%); }
+.box-face--back { transform: rotateY(180deg) translateZ(75px); background: #f7faff; }
+.box-face--left { transform: rotateY(-90deg) translateZ(75px); background: linear-gradient(180deg, var(--primary), var(--primary-strong)); }
+.box-face--right { transform: rotateY(90deg) translateZ(75px); background: linear-gradient(180deg, #f7faff, #e7effb); }
+
+.box-face--top,
+.box-face--bottom {
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+}
+
+.box-face--top {
+  transform: rotateX(90deg) translateZ(59px);
+  background: linear-gradient(160deg, var(--primary-light), var(--primary));
+}
+
+.box-face--bottom {
+  transform: rotateX(-90deg) translateZ(59px);
+  background: #dfe8f5;
+}
+
+.box-band {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 34px;
+  background: linear-gradient(120deg, var(--primary), var(--primary-light));
+}
+
+.box-brand {
+  position: absolute;
+  left: 10px;
+  top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.box-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--primary);
+}
+
+.box-window {
+  position: absolute;
+  left: 16px;
+  top: 46px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 7px 12px;
+  width: 118px;
+  height: 44px;
+  padding: 8px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #eef4fd, #dce8f9);
+  box-shadow: inset 0 2px 6px rgba(31, 76, 158, 0.12);
+}
+
+.box-window i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #cfe0f8 55%, #9dbbdf);
+  box-shadow: inset 0 -1px 2px rgba(31, 76, 158, 0.25);
+}
+
+.box-foot {
+  position: absolute;
+  left: 13px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--ink-2);
+}
+
+.box-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3fa76b;
+  box-shadow: 0 0 0 3px rgba(63, 167, 107, 0.18);
+  animation: boxLed 1.6s ease-in-out infinite;
+}
+
+@keyframes boxLed {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.box-face--back {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+}
+
+.box-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 9px;
+  color: var(--ink-2);
+}
+
+.box-sheet b {
+  margin-bottom: 2px;
+  font-size: 10px;
+  color: var(--ink);
+}
+
+.box-code {
+  height: 22px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #243046 0 2px, #ffffff 2px 4px, #243046 4px 5px, #ffffff 5px 8px);
+  opacity: 0.75;
+}
+
+.box-face--left {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.box-side-text {
+  writing-mode: vertical-rl;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.box-face--right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.box-usb {
+  width: 22px;
+  height: 7px;
+  border-radius: 4px;
+  background: #c9d7ea;
+  box-shadow: inset 0 1px 2px rgba(31, 76, 158, 0.2);
+}
+
+.box-face--top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.box-top-bt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.box-face--bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.box-feet {
+  display: flex;
+  gap: 84px;
+}
+
+.box-feet i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #b9c9de;
+  box-shadow: inset 0 1px 2px rgba(31, 76, 158, 0.25);
+}
+
+/* ---------------- 3D 身份牌 ---------------- */
+
+.card3d {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: connSpinCard 14s linear infinite;
+}
+
+@keyframes connSpinCard {
+  from { transform: rotateX(-8deg) rotateY(0deg); }
+  to { transform: rotateX(-8deg) rotateY(360deg); }
+}
+
+.card-face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 196px;
+  height: 124px;
+  margin: -62px 0 0 -98px;
+  border-radius: 14px;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.card-face--front {
+  transform: translateZ(4px);
+  background: linear-gradient(160deg, #ffffff, #edf4ff);
+  box-shadow: inset 0 0 0 1px rgba(31, 76, 158, 0.08);
+}
+
+.card-face--back {
+  transform: rotateY(180deg) translateZ(4px);
+  background: #f4f8ff;
+}
+
+.card-edge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #e3ecf9;
+}
+
+.card-edge--left,
+.card-edge--right {
+  width: 8px;
+  height: 124px;
+  margin: -62px 0 0 -4px;
+}
+
+.card-edge--left { transform: rotateY(-90deg) translateZ(98px); }
+.card-edge--right { transform: rotateY(90deg) translateZ(98px); }
+
+.card-edge--top,
+.card-edge--bottom {
+  width: 196px;
+  height: 8px;
+  margin: -4px 0 0 -98px;
+}
+
+.card-edge--top { transform: rotateX(90deg) translateZ(62px); }
+.card-edge--bottom { transform: rotateX(-90deg) translateZ(62px); }
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px 0;
+}
+
+.card-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  color: var(--primary);
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(31, 76, 158, 0.12);
+}
+
+.card-brand {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--primary);
+}
+
+.card-nfc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.card-kind {
+  margin: 10px 14px 0;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--ink-2);
+}
+
+.card-name {
+  margin: 2px 14px 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.card-no {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--ink-2);
+}
+
+.card-chip {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  width: 26px;
+  height: 20px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #efd79c, #c9a45c);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.card-stripe {
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 100%;
+  height: 20px;
+  background: #2a3547;
+  opacity: 0.85;
+}
+
+.card-fine {
+  position: absolute;
+  left: 14px;
+  top: 50px;
+  font-size: 9px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.card-brand-mini {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  font-size: 8px;
+  color: var(--ink-3);
+}
+
+/* ---------------- 文案与进度 ---------------- */
+
+.conn-copy {
+  margin-top: 2px;
+  text-align: center;
+}
+
+.conn-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.conn-sub {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.conn-steps {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 330px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conn-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.conn-step i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #cbd7e8;
+}
+
+.conn-step.is-active {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.conn-step.is-active i {
+  background: var(--primary);
+  animation: stepPulse 1.2s ease-in-out infinite;
+}
+
+.conn-step.is-done {
+  color: var(--ink-2);
+}
+
+.conn-step.is-done i {
+  background: #3fa76b;
+}
+
+@keyframes stepPulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.5); opacity: 1; }
+}
+
+.conn-cancel {
+  width: 100%;
+  max-width: 330px;
+  margin-top: 22px;
+}
+
+.conn-tip {
+  margin-top: 12px;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* 连接成功 */
+.conn-stage.is-done .conn-rings i {
+  animation: none;
+  opacity: 0;
+}
+
+.conn-stage.is-done .conn-badge {
+  color: #2f7d5b;
+  background: #e8f6ee;
+  animation: none;
+}
+
+/* 减少动态 */
+@media (prefers-reduced-motion: reduce) {
+  .box3d,
+  .card3d {
+    animation: none;
+    transform: rotateX(-10deg) rotateY(-28deg);
+  }
+
+  .conn-rings i,
+  .conn-badge,
+  .box-led,
+  .conn-step.is-active i {
+    animation: none;
+  }
+}

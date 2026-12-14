@@ -32,9 +32,9 @@
       },
 
       devices: {
-        box: 'connected',
+        box: 'disconnected',
         bp: 'disconnected',
-        card: 'connecting',
+        card: 'disconnected',
         boxBattery: 62
       },
 
