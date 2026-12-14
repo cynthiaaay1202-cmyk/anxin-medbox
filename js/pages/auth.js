@@ -120,6 +120,8 @@
         var needGuide = !App.activeMeds().length;
         App.go(needGuide ? '/guide' : '/home', true);
         App.toast('登录成功');
+        /* 登录后立刻检查一次：已经到点的药直接弹提醒 */
+        setTimeout(function () { App.checkAlarms(); }, 900);
       }
 
       /* 输入：只保留数字，并同步按钮状态 */

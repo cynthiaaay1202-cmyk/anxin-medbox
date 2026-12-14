@@ -24,6 +24,15 @@
       this.state = global.AnxinData.load();
       this.applyFont();
 
+      /* 每次打开链接都从开屏开始：开屏 → 引导 → 登录 */
+      if (location.hash !== '#/splash') {
+        try {
+          history.replaceState(null, '', '#/splash');
+        } catch (e) {
+          location.hash = '#/splash';
+        }
+      }
+
       var self = this;
       global.addEventListener('hashchange', function () { self.render(); });
       document.addEventListener('click', function (e) { self.onGlobalClick(e); });

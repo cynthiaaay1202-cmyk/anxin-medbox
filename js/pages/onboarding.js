@@ -178,11 +178,8 @@
         }
         root.removeEventListener('click', jump);
 
-        var s = App.state;
-        var target = s.onboardingDone
-          ? (s.loggedIn ? '/home' : '/login')
-          : '/onboarding';
-        App.go(target, true);
+        /* 每次打开都完整看一遍引导，再进登录页 */
+        App.go('/onboarding', true);
       }
 
       root.addEventListener('click', jump);
@@ -256,7 +253,7 @@
       function finish() {
         App.state.onboardingDone = true;
         App.save();
-        App.go(App.state.loggedIn ? '/home' : '/login', true);
+        App.go('/login', true);
       }
 
       function next() {
