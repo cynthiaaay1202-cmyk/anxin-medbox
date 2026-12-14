@@ -151,10 +151,12 @@
         } catch (e) { /* 忽略音频不可用 */ }
       }
 
-      /** 轻柔双震 */
-      function vibrate() {
+      /** 轻柔双震：需用户已与页面交互，避免被浏览器拦截 */
+      function vibrate(pattern) {
         if (typeof navigator.vibrate !== 'function') return;
-        try { navigator.vibrate([80, 140, 80]); } catch (e) { /* 忽略 */ }
+        var ua = navigator.userActivation;
+        if (ua && ua.hasBeenActive === false) return;
+        try { navigator.vibrate(pattern === undefined ? [80, 140, 80] : pattern); } catch (e) { /* 忽略 */ }
       }
 
       function tick() {
@@ -177,9 +179,7 @@
           clearInterval(loopId);
           loopId = null;
         }
-        if (typeof navigator.vibrate === 'function') {
-          try { navigator.vibrate(0); } catch (e) { /* 忽略 */ }
-        }
+        vibrate(0);
         if (ctx && ctx.close) {
           try { ctx.close(); } catch (e) { /* 忽略 */ }
           ctx = null;
@@ -202,8 +202,8 @@
           if (soundOn) {
             chime();
             vibrate();
-          } else if (typeof navigator.vibrate === 'function') {
-            try { navigator.vibrate(0); } catch (e) { /* 忽略 */ }
+          } else {
+            vibrate(0);
           }
         });
       }
