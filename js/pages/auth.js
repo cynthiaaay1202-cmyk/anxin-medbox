@@ -116,7 +116,9 @@
         s.onboardingDone = true;
         s.user.phone = phone;
         App.save();
-        App.go('/home');
+        /* 本机还没有用药：直接进新手引导，从干净页开始添加 */
+        var needGuide = !App.activeMeds().length;
+        App.go(needGuide ? '/guide' : '/home', true);
         App.toast('登录成功');
       }
 

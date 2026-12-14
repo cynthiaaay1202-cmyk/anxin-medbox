@@ -101,8 +101,14 @@
       var s = App.state;
       var doses = s.doses;
       var days = App.daysLeft();
-      var noon = App.doseById('noon');
       var now = currentDose(doses);
+      var focus = App.focusDose();
+      var names = focus
+        ? (focus.medIds || []).map(function (id) {
+            var m = App.medById(id);
+            return m ? m.name : '';
+          }).filter(Boolean).join('、')
+        : '';
 
       var timeline = '';
       doses.forEach(function (d, i) {
@@ -110,30 +116,40 @@
         if (i < doses.length - 1) timeline += connector();
       });
 
-      var actionBlock;
-      if (noon.status === 'taken') {
+      var actionBlock = '';
+      if (focus && focus.status === 'taken') {
         actionBlock =
           '<div class="home-action">' +
-            '<h2 class="home-action__title">午饭后这顿已记好</h2>' +
-            '<p class="home-action__sub">已记录 12:30 · 示例药 A、示例药 B</p>' +
+            '<h2 class="home-action__title">' + focus.label + '这顿已记好</h2>' +
+            '<p class="home-action__sub">已记录 ' + (focus.takenAt || focus.time) +
+              (names ? ' · ' + names : '') + '</p>' +
             '<button type="button" class="btn btn--ghost home-action__btn" data-go="/report">' +
               C.icon('clipboard', '', 20) + '看看用药记录' +
             '</button>' +
           '</div>';
-      } else if (noon.status === 'missed') {
+      } else if (focus && focus.status === 'missed') {
         actionBlock =
           '<div class="home-action">' +
-            '<h2 class="home-action__title">午饭后这顿已记录为漏服</h2>' +
+            '<h2 class="home-action__title">' + focus.label + '这顿已记录为漏服</h2>' +
             '<p class="home-action__sub">是否补服，请以医生或药师的说明为准。</p>' +
-            '<button type="button" class="btn btn--ghost home-action__btn" data-go="/missed/noon">' +
+            '<button type="button" class="btn btn--ghost home-action__btn" data-go="/missed/' + focus.id + '">' +
               C.icon('phone', '', 20) + '联系医生或药师' +
             '</button>' +
           '</div>';
-      } else {
+      } else if (focus && focus.status === 'upcoming') {
         actionBlock =
           '<div class="home-action">' +
-            '<h2 class="home-action__title">午饭后这顿</h2>' +
-            '<button type="button" class="home-action__eat" data-go="/dose/noon">我吃了</button>' +
+            '<h2 class="home-action__title">' + focus.label + '这顿还没到时间</h2>' +
+            '<p class="home-action__sub">到 <span class="num">' + focus.time + '</span> 会提醒你，先不用着急。</p>' +
+            '<button type="button" class="btn btn--ghost home-action__btn" data-go="/dose/' + focus.id + '">' +
+              C.icon('clock', '', 20) + '先看看这顿的药' +
+            '</button>' +
+          '</div>';
+      } else if (focus) {
+        actionBlock =
+          '<div class="home-action">' +
+            '<h2 class="home-action__title">' + focus.label + '这顿</h2>' +
+            '<button type="button" class="home-action__eat" data-go="/dose/' + focus.id + '">我吃了</button>' +
           '</div>';
       }
 

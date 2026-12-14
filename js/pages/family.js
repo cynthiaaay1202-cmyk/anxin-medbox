@@ -110,7 +110,7 @@
   var previewApi = null;
 
   function noonDose() {
-    return App.doseById('noon');
+    return App.focusDose();
   }
 
   function dosePreviewText() {

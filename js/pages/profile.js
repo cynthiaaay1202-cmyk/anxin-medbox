@@ -15,6 +15,13 @@
 
   var FONT_LABEL = { standard: '标准', large: '大字', xlarge: '特大' };
 
+  /** 手机号打码：13800138000 → 138 **** 8000 */
+  function maskPhone(phone) {
+    var v = String(phone || '').replace(/\D/g, '');
+    if (v.length === 11) return v.slice(0, 3) + ' **** ' + v.slice(7);
+    return '演示账号';
+  }
+
   /** 页内 Aa 图标（衬线字母，与设计稿一致） */
   function aaIcon() {
     return (
@@ -303,15 +310,35 @@
     });
   }
 
-  /* ---------------- 重置演示数据 ---------------- */
+  /* ---------------- 账号：退出登录 / 切换账号 ---------------- */
 
-  function openReset() {
+  function openLogout() {
     App.confirm({
-      title: '重置演示数据？',
-      text: '将清空本机记录并回到启动页。',
-      okText: '重置',
+      title: '退出登录？',
+      text: '退出后，本机的用药记录会保留，下次登录还能看到。',
+      okText: '退出登录',
+      onOk: function () {
+        App.state.loggedIn = false;
+        App.save();
+        App.go('/login', true);
+        App.toast('已退出登录');
+      }
+    });
+  }
+
+  function openSwitch() {
+    App.confirm({
+      title: '切换账号？',
+      text: '切换会清空本机的演示记录，用新账号从「干净的今日」重新开始。',
+      okText: '清空并切换',
       danger: true,
-      onOk: function () { App.resetDemo(); }
+      onOk: function () {
+        window.AnxinData.clear();
+        App.state = window.AnxinData.load();
+        App.applyFont();
+        App.go('/login', true);
+        App.toast('已清空本机记录，请用新账号登录');
+      }
     });
   }
 
@@ -363,7 +390,17 @@
             rowButton('deviceBox', '设备与家属', 'devices') +
           '</section>' +
 
-          '<button type="button" class="profile-reset" data-profile="reset">重置演示数据</button>' +
+          '<section class="profile-group" aria-label="账号">' +
+            '<div class="card profile-account">' +
+              '<span class="profile-account__avatar">' + C.icon('user', '', 24) + '</span>' +
+              '<div class="profile-account__main">' +
+                '<span class="profile-account__phone">' + maskPhone(s.user && s.user.phone) + '</span>' +
+                '<span class="profile-account__sub">当前登录 · 演示账号</span>' +
+              '</div>' +
+            '</div>' +
+            rowButton('switchAccount', '切换账号', 'switch') +
+            rowButton('logout', '退出登录', 'logout') +
+          '</section>' +
         '</div>'
       );
     },
@@ -416,8 +453,9 @@
       root.querySelector('[data-profile="devices"]').addEventListener('click', openDevicesSheet);
       root.querySelector('[data-profile="export"]').addEventListener('click', openBackupSheet);
 
-      /* 重置演示数据 */
-      root.querySelector('[data-profile="reset"]').addEventListener('click', openReset);
+      /* 账号 */
+      root.querySelector('[data-profile="logout"]').addEventListener('click', openLogout);
+      root.querySelector('[data-profile="switch"]').addEventListener('click', openSwitch);
     }
   });
 })();

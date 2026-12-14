@@ -18,81 +18,15 @@
       dateLabel: '12月10日',
       lastSavedAt: '',
 
-      meds: [
-        {
-          id: 'med-a',
-          name: '示例药 A',
-          generic: '演示数据',
-          brand: '示例甲',
-          form: '片剂',
-          spec: '示例规格 · 片剂',
-          appearance: '圆形片剂',
-          perDose: 1,
-          unit: '片',
-          stock: 6,
-          daysLeft: 6,
-          source: '门诊处方',
-          usage: '每日三次，饭后口服',
-          usageDetail: '早起后 1 片，午饭后 1 片，睡前 1 片',
-          active: true,
-          tone: 'blue',
-          color: '#2b5cbb'
-        },
-        {
-          id: 'med-b',
-          name: '示例药 B',
-          generic: '演示数据',
-          brand: '示例乙',
-          form: '片剂',
-          spec: '示例规格 · 片剂',
-          appearance: '椭圆形片剂',
-          perDose: 0.5,
-          unit: '片',
-          stock: null,
-          daysLeft: 6,
-          source: '门诊处方',
-          usage: '每日三次，饭后口服',
-          usageDetail: '早起后 半片，午饭后 半片，睡前 半片',
-          active: true,
-          tone: 'teal',
-          color: '#4f8f9c'
-        }
-      ],
+      /* 新用户从「干净」开始：药与三顿用药由新手引导逐步建立 */
+      meds: [],
+      doses: [],
 
-      doses: [
-        {
-          id: 'morning',
-          label: '早起后',
-          time: '07:30',
-          icon: 'sun',
-          status: 'taken',
-          medIds: ['med-a', 'med-b'],
-          takenAt: '07:34'
-        },
-        {
-          id: 'noon',
-          label: '午饭后',
-          time: '12:30',
-          icon: 'sun',
-          status: 'pending',
-          medIds: ['med-a', 'med-b'],
-          snoozed: false
-        },
-        {
-          id: 'night',
-          label: '睡前',
-          time: '21:00',
-          icon: 'moon',
-          status: 'upcoming',
-          medIds: ['med-a', 'med-b']
-        }
-      ],
-
-      report: { window: '近 30 天', taken: 82, missed: 8 },
+      report: { window: '近 30 天', taken: 0, missed: 0 },
 
       supply: {
         refillDate: '',
-        visitDate: '已保存'
+        visitDate: ''
       },
 
       devices: {
@@ -103,7 +37,7 @@
       },
 
       family: {
-        enabled: true,
+        enabled: false,
         scopes: { dose: true, supply: true },
         level: 1
       },

@@ -58,9 +58,9 @@
       '<section class="card cab-empty">' +
         '<span class="cab-empty__ic">' + C.icon('cabinet', '', 30) + '</span>' +
         '<h2 class="cab-empty__title">药匣还是空的</h2>' +
-        '<p class="cab-empty__text">添加第一种药，设好每顿的片数，就能按顿提醒你吃药。</p>' +
-        '<button type="button" class="btn btn--primary btn--block cab-empty__cta" data-go="/scan">' +
-          '去添加第一种药' +
+        '<p class="cab-empty__text">跟着引导，把早、中、晚三顿各加一种药，就能按顿提醒你吃药。</p>' +
+        '<button type="button" class="btn btn--primary btn--block cab-empty__cta" data-go="/guide">' +
+          '跟着引导添加用药' +
         '</button>' +
       '</section>'
     );

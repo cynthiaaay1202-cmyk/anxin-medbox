@@ -439,14 +439,23 @@
   color: var(--ink);
 }
 
+.empty-date {
+  flex: none;
+  margin-top: 8px;
+  padding: 0 2px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
 .empty-card {
   flex: 0 1 auto;
-  height: 420px;
-  min-height: 280px;
+  height: auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  margin: auto 0 20px;
-  padding: 26px 22px 24px;
+  margin: 24px 0 auto;
+  padding: 26px 22px 26px;
   background: linear-gradient(154deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.66) 100%);
 }
 
@@ -474,6 +483,36 @@
 
 .empty-cta {
   flex: none;
+}
+
+/* 空态里的三顿示意 */
+
+.empty-steps {
+  display: flex;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.empty-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 14px 6px;
+  border-radius: 14px;
+  background: rgba(43, 92, 187, 0.06);
+}
+
+.empty-step__ic {
+  display: flex;
+  color: var(--primary);
+}
+
+.empty-step b {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 /* ---------------- 动效降级 ---------------- */

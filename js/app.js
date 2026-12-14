@@ -156,6 +156,23 @@
       return list[0];
     },
 
+    /** 首页/预览的「焦点那一顿」：优先待吃，其次漏服，最后最近已吃 */
+    focusDose: function () {
+      var list = this.state.doses || [];
+      if (!list.length) return null;
+      var i;
+      for (i = 0; i < list.length; i++) {
+        if (list[i].status === 'pending') return list[i];
+      }
+      for (i = list.length - 1; i >= 0; i--) {
+        if (list[i].status === 'missed') return list[i];
+      }
+      for (i = list.length - 1; i >= 0; i--) {
+        if (list[i].status === 'taken') return list[i];
+      }
+      return list[0];
+    },
+
     /** 1 → {main:'1', unit:'片'}；0.5 → {main:'半', unit:'片'} */
     doseText: function (n) {
       var unit = '片';
@@ -163,12 +180,6 @@
       if (n === 0.25) return { main: '¼', unit: unit };
       if (n === 0.75) return { main: '¾', unit: unit };
       return { main: String(n), unit: unit };
-    },
-
-    resetDemo: function () {
-      global.AnxinData.clear();
-      location.hash = '#/splash';
-      location.reload();
     },
 
     /* ---------------- Toast ---------------- */

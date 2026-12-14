@@ -7,17 +7,12 @@
 
   var C = window.Components;
 
-  /** 已记录 / 未记录：以 state.report 为基数，叠加今天新确认的顿数 */
+  /** 已记录 / 未记录：直接读 state.report（吃完、记漏服时已累加） */
   function reportStats() {
-    var s = App.state;
-    var base = s.report || { taken: 0, missed: 0 };
-    var takenToday = (s.doses || []).filter(function (d) {
-      return d.status === 'taken';
-    }).length;
-    var extra = Math.max(0, takenToday - 1);
+    var base = App.state.report || { taken: 0, missed: 0 };
     return {
-      taken: (base.taken || 0) + extra,
-      missed: Math.max(0, (base.missed || 0) - extra)
+      taken: base.taken || 0,
+      missed: base.missed || 0
     };
   }
 

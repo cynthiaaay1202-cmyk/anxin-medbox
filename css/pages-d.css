@@ -366,25 +366,44 @@
   display: block;
 }
 
-/* 重置演示数据 */
+/* 账号：当前登录 / 切换 / 退出 */
 
-.profile-reset {
+.profile-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.profile-account__avatar {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  min-height: 52px;
-  margin: 24px 0 4px;
-  font-size: 0.9375rem;
-  letter-spacing: 0.02em;
-  color: var(--ink-3);
-  border-radius: var(--r-sm);
-  transition: color 160ms ease, background 160ms ease;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--primary-soft);
 }
 
-.profile-reset:active {
+.profile-account__main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.profile-account__phone {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.profile-account__sub {
+  font-size: 0.8125rem;
   color: var(--ink-2);
-  background: rgba(255, 255, 255, 0.42);
 }
 
 /* 提醒时段 Sheet（P6：大号预设胶囊 + 自定义时间） */
@@ -517,5 +536,229 @@
   padding: 0 4px;
   font-size: 0.8125rem;
   line-height: 1.65;
+  color: var(--ink-2);
+}
+
+/* ---------------- 新手引导（添加早 / 中 / 晚用药） ---------------- */
+
+.guide-body {
+  padding-bottom: 16px;
+}
+
+.guide-progress {
+  margin: 2px 0 18px;
+}
+
+.guide-progress__text {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.guide-bars {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.guide-bars__bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(43, 92, 187, 0.14);
+}
+
+.guide-bars__bar.is-on {
+  background: linear-gradient(90deg, #3568c6, #2a59b4);
+}
+
+.guide-q {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.guide-hint {
+  margin-top: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.guide-block {
+  margin-top: 22px;
+}
+
+.guide-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.guide-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.guide-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 86px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(31, 76, 158, 0.14);
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 130ms ease;
+}
+
+.guide-chip:active {
+  transform: scale(0.97);
+}
+
+.guide-chip.is-active {
+  color: #fff;
+  font-weight: 600;
+  background: linear-gradient(180deg, #3568c6, #2a59b4);
+  border-color: transparent;
+  box-shadow: 0 6px 14px rgba(36, 83, 168, 0.22);
+}
+
+.guide-input {
+  width: 100%;
+  height: 56px;
+  margin-top: 10px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(43, 92, 187, 0.22);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+  outline: none;
+}
+
+.guide-input:focus {
+  border-color: rgba(43, 92, 187, 0.6);
+  box-shadow: 0 0 0 3px rgba(43, 92, 187, 0.12);
+}
+
+.guide-seg {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.guide-seg .guide-chip {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 完成页 */
+
+.guide-body--done {
+  padding-top: 12px;
+}
+
+.guide-done__mark {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 14px;
+  color: var(--primary);
+}
+
+.guide-done__title {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.guide-done__sub {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.guide-sum {
+  margin-top: 20px;
+  padding: 4px 16px;
+}
+
+.guide-sum__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-sum__row:last-child {
+  border-bottom: 0;
+}
+
+.guide-sum__ic {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.guide-sum__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.guide-sum__label {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.guide-sum__name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.guide-sum__ok {
+  flex: none;
+  display: flex;
+  color: var(--primary);
+}
+
+.guide-sum__row.is-empty .guide-sum__ic {
+  color: var(--ink-2);
+  background: rgba(95, 109, 124, 0.1);
+}
+
+.guide-sum__row.is-empty .guide-sum__name {
+  font-size: 0.9375rem;
+  font-weight: 500;
   color: var(--ink-2);
 }
