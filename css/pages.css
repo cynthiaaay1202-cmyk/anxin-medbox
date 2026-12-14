@@ -476,10 +476,6 @@ html[data-font="xlarge"] .home-bell span {
 
 /* ---------------- 首次进入：贴着控件的小灰字气泡 ---------------- */
 
-.page__body.is-tips-lock {
-  overflow: hidden;
-}
-
 .tips-layer {
   position: fixed;
   inset: 0;

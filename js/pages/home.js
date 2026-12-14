@@ -126,8 +126,6 @@
     if (!App.state || App.state.tipsDone) return;
     if (!(App.state.doses || []).length) return;
 
-    var body = root.querySelector('.page__body');
-
     var layer = document.createElement('div');
     layer.className = 'tips-layer';
     layer.innerHTML =
@@ -150,11 +148,14 @@
     var textEl = layer.querySelector('.tips-bubble__text');
     var stepEl = layer.querySelector('.tips-bubble__step');
     var next = layer.querySelector('.tips-bubble__next');
-    var idx = 0;
-
-    if (body) body.classList.add('is-tips-lock');
+    var idx = Math.min(App._tipStep || 0, TIPS.length - 1);
 
     function place() {
+      if (!document.body.contains(layer)) {
+        window.removeEventListener('scroll', place, true);
+        window.removeEventListener('resize', place);
+        return;
+      }
       var item = TIPS[idx];
       var target = document.querySelector(item.target);
       if (!target) return;
@@ -193,9 +194,10 @@
 
     function finish() {
       App.state.tipsDone = true;
+      App._tipStep = 0;
       App.save();
-      if (body) body.classList.remove('is-tips-lock');
       layer.classList.add('is-out');
+      window.removeEventListener('scroll', place, true);
       setTimeout(function () {
         if (layer.parentNode) layer.parentNode.removeChild(layer);
       }, 200);
@@ -207,12 +209,15 @@
         return;
       }
       idx += 1;
+      App._tipStep = idx;
       place();
     });
 
     layer.querySelector('.tips-bubble__skip').addEventListener('click', finish);
 
     window.addEventListener('resize', place);
+    /* 页面可以正常滚动，滚动时让虚线框和气泡跟着控件走 */
+    window.addEventListener('scroll', place, true);
 
     requestAnimationFrame(function () {
       place();
