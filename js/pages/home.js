@@ -82,7 +82,7 @@
   function nowBanner(dose) {
     var medCount = (dose.medIds || []).length;
     return (
-      '<button type="button" class="home-now" data-go="/dose/' + dose.id + '">' +
+      '<button type="button" class="home-now" data-tip="now" data-go="/dose/' + dose.id + '">' +
         '<span class="home-now__top">' +
           '<span class="home-now__tag">现在该吃</span>' +
           '<span class="home-now__go">去确认' + C.icon('chevronRight', 'home-now__arrow', 18) + '</span>' +
@@ -91,6 +91,115 @@
         '<span class="home-now__sub">' + medCount + ' 种药，吃完点一下记好</span>' +
       '</button>'
     );
+  }
+
+  /* ---------------- 首次进入的小灰字提示 ---------------- */
+
+  var TIPS = [
+    {
+      target: '[data-tip="now"]',
+      text: '「现在该吃」会告诉你这一顿吃什么、几点吃，点它去确认。'
+    },
+    {
+      target: '[data-tip="list"] .dose-card',
+      text: '早、中、晚三顿都排在这里；吃完点一下，记录就记好了。'
+    },
+    {
+      target: '.tabbar',
+      text: '底部四个入口：今日看今天，药匣看所有药，复诊看记录，我的改字体、提醒和账号。'
+    }
+  ];
+
+  function showHomeTips(root) {
+    if (!App.state || App.state.tipsDone) return;
+    if (!(App.state.doses || []).length) return;
+
+    var body = root.querySelector('.page__body');
+
+    var layer = document.createElement('div');
+    layer.className = 'tips-layer';
+    layer.innerHTML =
+      '<span class="tips-ring" aria-hidden="true"></span>' +
+      '<div class="tips-card" role="dialog" aria-label="新手指引">' +
+        '<p class="tips-card__text"></p>' +
+        '<div class="tips-card__foot">' +
+          '<span class="tips-card__step"></span>' +
+          '<button type="button" class="tips-card__next">下一步</button>' +
+        '</div>' +
+        '<button type="button" class="tips-card__skip">跳过提示</button>' +
+      '</div>';
+
+    root.appendChild(layer);
+
+    var ring = layer.querySelector('.tips-ring');
+    var textEl = layer.querySelector('.tips-card__text');
+    var stepEl = layer.querySelector('.tips-card__step');
+    var next = layer.querySelector('.tips-card__next');
+    var idx = 0;
+
+    if (body) body.classList.add('is-tips-lock');
+
+    function targetOf(item) {
+      return document.querySelector(item.target) ||
+        document.querySelector('[data-tip="list"]') ||
+        document.querySelector('.page__body');
+    }
+
+    function place() {
+      var item = TIPS[idx];
+      var target = targetOf(item);
+      if (!target) return;
+      var tabbar = document.querySelector('.tabbar');
+      if (tabbar) tabbar.classList.remove('is-tip-hl');
+
+      if (item.target === '.tabbar') {
+        /* Tab 栏贴底且层级更高：用自身的虚线描边高亮，避免被盖住 */
+        ring.style.display = 'none';
+        if (tabbar) tabbar.classList.add('is-tip-hl');
+      } else {
+        ring.style.display = '';
+        var r = target.getBoundingClientRect();
+        ring.style.top = (r.top - 4) + 'px';
+        ring.style.left = (r.left - 4) + 'px';
+        ring.style.width = (r.width + 8) + 'px';
+        ring.style.height = (r.height + 8) + 'px';
+      }
+      textEl.textContent = item.text;
+      stepEl.textContent = (idx + 1) + ' / ' + TIPS.length;
+      next.textContent = idx === TIPS.length - 1 ? '知道了' : '下一步';
+    }
+
+    function finish() {
+      App.state.tipsDone = true;
+      App.save();
+      if (body) body.classList.remove('is-tips-lock');
+      var tabbar = document.querySelector('.tabbar');
+      if (tabbar) tabbar.classList.remove('is-tip-hl');
+      layer.classList.add('is-out');
+      setTimeout(function () {
+        if (layer.parentNode) layer.parentNode.removeChild(layer);
+      }, 200);
+    }
+
+    next.addEventListener('click', function () {
+      if (idx >= TIPS.length - 1) {
+        finish();
+        return;
+      }
+      idx += 1;
+      place();
+    });
+
+    layer.querySelector('.tips-card__skip').addEventListener('click', finish);
+
+    window.addEventListener('resize', place);
+
+    requestAnimationFrame(function () {
+      place();
+      layer.classList.add('is-in');
+      /* 页面入场动画结束后再对齐一次，避免位移偏差 */
+      setTimeout(place, 320);
+    });
   }
 
   App.registerPage('home', {
@@ -169,7 +278,7 @@
           '</header>' +
 
           (now ? nowBanner(now) : '') +
-          '<section class="timeline" aria-label="今天的用药">' + timeline + '</section>' +
+          '<section class="timeline" data-tip="list" aria-label="今天的用药">' + timeline + '</section>' +
           actionBlock +
         '</div>'
       );
@@ -243,6 +352,8 @@
           App.go('/missed/' + btn.getAttribute('data-forgot'));
         });
       });
+
+      showHomeTips(root);
     },
 
     onEnter: function () {

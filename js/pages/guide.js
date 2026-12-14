@@ -298,7 +298,6 @@
         if (start) {
           start.addEventListener('click', function () {
             App.go('/home');
-            App.toast('已排好今天的三顿');
           });
         }
         var again = root.querySelector('[data-again]');

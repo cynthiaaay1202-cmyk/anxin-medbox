@@ -300,14 +300,14 @@
     );
   }
 
-  /** 真实药品外观照片（演示图片，按药盒色调区分泡罩/椭圆片） */
+  /** 真实药品外观照片（药盒 + 泡罩 + 药片，按药盒色调区分） */
   function medPhoto(med, cls) {
     var tone = med && med.tone;
     var name = String((med && med.name) || '药品').replace(/"/g, '');
-    var src = 'assets/meds/' + (tone === 'teal' ? 'blister-oval.jpg' : 'blister-round.jpg');
+    var src = 'assets/meds/' + (tone === 'teal' ? 'box-oval.jpg' : 'box-round.jpg');
     return (
       '<img class="med-photo' + (cls ? ' ' + cls : '') + '" src="' + src + '"' +
-        ' alt="' + name + '外观示意" loading="lazy" decoding="async">'
+        ' alt="' + name + '药盒与药片外观示意" loading="lazy" decoding="async">'
     );
   }
 

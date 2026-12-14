@@ -422,3 +422,101 @@
   line-height: 1.65;
   color: var(--ink-3);
 }
+
+/* ---------------- 首页首次进入的小灰字提示 ---------------- */
+
+.page__body.is-tips-lock {
+  overflow: hidden;
+}
+
+.tips-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tips-layer.is-in {
+  opacity: 1;
+  transition: opacity 200ms ease;
+}
+
+.tips-layer.is-out {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.tips-ring {
+  position: absolute;
+  border-radius: 18px;
+  border: 2px dashed rgba(95, 109, 124, 0.5);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.5);
+  transition: top 220ms ease, left 220ms ease, width 220ms ease, height 220ms ease;
+}
+
+.tips-card {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(var(--tabbar-h, 84px) + 14px);
+  padding: 14px 16px 8px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow: 0 12px 30px rgba(24, 49, 92, 0.16);
+  pointer-events: auto;
+}
+
+.tips-card__text {
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.tips-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.tips-card__step {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tips-card__next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(180deg, #3568c6, #2a59b4);
+  box-shadow: 0 6px 14px rgba(36, 83, 168, 0.22);
+}
+
+.tips-card__next:active {
+  transform: scale(0.98);
+}
+
+.tips-card__skip {
+  display: block;
+  min-height: 34px;
+  margin: 2px auto 0;
+  padding: 0 10px;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  text-decoration: underline;
+}
+
+.tabbar.is-tip-hl {
+  outline: 2px dashed rgba(95, 109, 124, 0.5);
+  outline-offset: -7px;
+}

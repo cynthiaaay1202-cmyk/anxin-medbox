@@ -71,7 +71,7 @@
 
 .dose-med__tag {
   position: absolute;
-  left: 7px;
+  right: 7px;
   bottom: 8px;
   padding: 2px 8px;
   border-radius: var(--r-pill);
