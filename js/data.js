@@ -16,6 +16,7 @@
       // 适老化 P1：默认使用「大字」，首次打开即按老人可读的字号呈现
       fontSize: 'large',
       tipsDone: false,
+      alarmLog: {},
       dateLabel: '12月10日',
       lastSavedAt: '',
 

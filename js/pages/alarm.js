@@ -220,7 +220,7 @@
       if (snooze) {
         snooze.addEventListener('click', function () {
           cleanup();
-          dose.snoozed = true;
+          dose.snoozeUntil = Date.now() + 10 * 60 * 1000;
           App.save();
           App.go('/home');
           App.toast('10 分钟后再提醒你');

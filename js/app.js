@@ -29,6 +29,82 @@
       document.addEventListener('click', function (e) { self.onGlobalClick(e); });
 
       this.render();
+      this.startAlarmWatch();
+    },
+
+    /* ---------------- 到点提醒 ---------------- */
+
+    startAlarmWatch: function () {
+      if (this._watchId) return;
+      var self = this;
+      this._watchId = setInterval(function () { self.checkAlarms(); }, 20000);
+      setTimeout(function () { self.checkAlarms(); }, 1800);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) self.checkAlarms();
+      });
+    },
+
+    /** 每 20 秒检查一次；到点且这顿还没记录时自动打开提醒页 */
+    checkAlarms: function () {
+      if (this._alarmBusy) return;
+
+      var path = (location.hash || '').replace(/^#/, '');
+      if (/^\/(alarm|splash|login|guide|empty)/.test(path)) return;
+      if (document.querySelector('.overlay')) return;
+      if (document.querySelector('.tips-layer')) return;
+
+      var due = this.dueDose();
+      if (!due) return;
+
+      var self = this;
+      this._alarmBusy = true;
+      setTimeout(function () { self._alarmBusy = false; }, 3000);
+      this.go('/alarm/' + due.id);
+    },
+
+    /** 找出此刻该提醒的一顿：到点 30 分钟内、未记录、当天未提醒过 */
+    dueDose: function (nowTs) {
+      var s = this.state;
+      if (!s || !s.loggedIn) return null;
+
+      var doses = s.doses || [];
+      if (!doses.length) return null;
+
+      var now = nowTs || Date.now();
+      var d = new Date(now);
+      var key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+
+      s.alarmLog = s.alarmLog || {};
+      var log = s.alarmLog[key] || (s.alarmLog[key] = {});
+      var nowMin = d.getHours() * 60 + d.getMinutes();
+
+      for (var i = 0; i < doses.length; i++) {
+        var dose = doses[i];
+        if (dose.status !== 'pending') continue;
+
+        /* 稍后再提醒：时间到了就再弹一次 */
+        if (dose.snoozeUntil) {
+          if (now < dose.snoozeUntil) continue;
+          delete dose.snoozeUntil;
+          log[dose.id] = now;
+          this.save();
+          return dose;
+        }
+
+        if (log[dose.id]) continue;
+
+        var parts = String(dose.time || '').split(':');
+        var at = Number(parts[0]) * 60 + Number(parts[1]);
+        if (isNaN(at)) continue;
+
+        if (nowMin < at || nowMin > at + 30) continue;
+
+        log[dose.id] = now;
+        this.save();
+        return dose;
+      }
+
+      return null;
     },
 
     onGlobalClick: function (e) {
