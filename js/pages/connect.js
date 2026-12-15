@@ -9,7 +9,7 @@
   var C = window.Components;
 
   /* 提前把药箱照片放进缓存，避免连接页第一圈出现空白面 */
-  new Image().src = 'assets/devices/box-front.jpg';
+  new Image().src = 'assets/devices/box-body.jpg';
 
   /* ---------------- 3D 智能药盒（用真实产品照片做正面） ---------------- */
 
@@ -17,7 +17,7 @@
     return (
       '<div class="box3d">' +
         '<div class="box-face box-face--front">' +
-          '<img class="box-photo" src="assets/devices/box-front.jpg" alt="">' +
+          '<img class="box-photo" src="assets/devices/box-body.jpg" alt="">' +
         '</div>' +
         '<div class="box-face box-face--back">' +
           '<div class="box-code"></div>' +

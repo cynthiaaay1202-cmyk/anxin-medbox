@@ -79,7 +79,7 @@
 }
 
 .conn-stage .conn-shadow {
-  top: 292px;
+  top: 272px;
   bottom: auto;
   width: 150px;
 }
@@ -102,7 +102,7 @@
 
 .conn-3d--box {
   width: 150px;
-  height: 266px;
+  height: 217px;
 }
 
 .conn-stage .conn-3d--box {
@@ -143,8 +143,8 @@
 .box-face--front,
 .box-face--back {
   width: 150px;
-  height: 266px;
-  margin: -133px 0 0 -75px;
+  height: 217px;
+  margin: -108.5px 0 0 -75px;
   border-radius: 30px;
 }
 
@@ -171,8 +171,8 @@
 .box-face--left,
 .box-face--right {
   width: 48px;
-  height: 266px;
-  margin: -133px 0 0 -24px;
+  height: 217px;
+  margin: -108.5px 0 0 -24px;
   border-radius: 16px;
 }
 
@@ -188,7 +188,7 @@
 }
 
 .box-face--top {
-  transform: rotateX(90deg) translateZ(133px);
+  transform: rotateX(90deg) translateZ(108.5px);
   background: linear-gradient(180deg, #f5f3ed, #e6e4dc);
   display: flex;
   align-items: center;
@@ -196,7 +196,7 @@
 }
 
 .box-face--bottom {
-  transform: rotateX(-90deg) translateZ(133px);
+  transform: rotateX(-90deg) translateZ(108.5px);
   background: #e2e0d8;
   display: flex;
   align-items: center;
@@ -676,7 +676,7 @@
 }
 
 .done-stage .conn-shadow {
-  top: 258px;
+  top: 232px;
   bottom: auto;
   width: 146px;
 }
@@ -806,6 +806,12 @@
 }
 
 /* 复诊卡：点击时先向上拔出一半，再进入复诊一页 */
+/* 进入药匣时，复诊卡从上方插进卡槽 */
+@keyframes cabxCardIn {
+  from { transform: translateX(-50%) translateY(-56px); }
+  to { transform: translateX(-50%) translateY(0); }
+}
+
 .cabx-card {
   position: absolute;
   left: 50%;
@@ -827,9 +833,11 @@
   letter-spacing: 2px;
   color: #3f6b7a;
   transition: transform 300ms cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 300ms ease;
+  animation: cabxCardIn 560ms cubic-bezier(0.22, 0.9, 0.3, 1) 140ms both;
 }
 
 .cabx-card.is-pulling {
+  animation: none;
   transform: translateX(-50%) translateY(-32px) rotate(-1deg);
   box-shadow: 0 16px 24px rgba(31, 76, 158, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
 }
@@ -991,14 +999,6 @@
   white-space: nowrap;
 }
 
-.cabx-meta {
-  margin-top: -2px;
-  font-size: 12px;
-  line-height: 1.3;
-  color: var(--ink-3);
-  text-align: center;
-}
-
 .cabx-bay.is-empty .cabx-tube {
   border-style: dashed;
   border-color: rgba(43, 92, 187, 0.26);
@@ -1097,56 +1097,6 @@
 .cab-input:focus {
   border-color: var(--primary);
   outline: none;
-}
-
-/* 填药：疗程 / 一日几次 / 一次几粒 */
-
-.cab-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.cab-field {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.cab-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-
-.cab-num {
-  height: 50px;
-}
-
-.cab-chips {
-  display: flex;
-  gap: 8px;
-}
-
-.cab-chip {
-  flex: 1;
-  height: 44px;
-  border: 1.5px solid var(--line-soft);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--ink-2);
-  font-family: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.cab-chip.is-on {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-  color: var(--primary);
 }
 
 .cab-clear {
@@ -1252,7 +1202,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cabx-front { animation: none; }
-  .cabx-card { transition: none; }
+  .cabx-card { animation: none; transition: none; }
   .cab-wait__ring { animation: none; opacity: 0.35; }
 }
 

@@ -17,15 +17,7 @@
     if (!Array.isArray(App.state.cabinetBays)) {
       App.state.cabinetBays = [0, 1, 2, 3].map(function (i) {
         var m = App.activeMeds()[i];
-        return m
-          ? {
-              medId: m.id,
-              name: m.name,
-              perDay: 1,
-              perDose: m.perDose || 1,
-              days: m.daysLeft || 30
-            }
-          : null;
+        return m ? { medId: m.id, name: m.name } : null;
       });
       App.state._cabSeeded = true;
     }
@@ -50,9 +42,7 @@
 
   function bayLabel(bay, i) {
     if (!bay) return '第 ' + (i + 1) + ' 个药仓，空';
-    return '第 ' + (i + 1) + ' 个药仓，' + bay.name +
-      '，一日' + (bay.perDay || 1) + '次，一次' + (bay.perDose || 1) + '粒' +
-      '，疗程' + (bay.days || 30) + '天';
+    return '第 ' + (i + 1) + ' 个药仓，' + bay.name;
   }
 
   function bayHtml(bay, i, active) {
@@ -65,9 +55,6 @@
         '</span>' +
         '<i class="cabx-tray">' + (bay ? pills(2, 'cabx-pill cabx-pill--sm') : '') + '</i>' +
         '<span class="cabx-name">' + (bay ? bay.name : '空药仓') + '</span>' +
-        (bay
-          ? '<span class="cabx-meta">一日' + (bay.perDay || 1) + '次<br>一次' + (bay.perDose || 1) + '粒</span>'
-          : '') +
       '</button>'
     );
   }
@@ -97,15 +84,6 @@
 
   /* ---------------- 填药 ---------------- */
 
-  function chipHtml(attr, n, unit, on) {
-    return (
-      '<button type="button" class="cab-chip' + (on ? ' is-on' : '') + '" ' +
-        'data-' + attr + '="' + n + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        n + ' ' + unit +
-      '</button>'
-    );
-  }
-
   function openFill(root, i) {
     var list = App.activeMeds();
     var cur = bays()[i] || null;
@@ -120,40 +98,13 @@
       );
     }).join('');
 
-    var days = (cur && cur.days) || 30;
-    var perDay = (cur && cur.perDay) || 1;
-    var perDose = (cur && cur.perDose) || 1;
-
     var api = App.sheet({
       title: '第 ' + (i + 1) + ' 个药仓',
-      sub: '选一种药，再填好疗程和吃法',
+      sub: '选择放进去的药，或直接输入药名',
       body:
         (rows ? '<div class="cab-picks">' + rows + '</div>' : '') +
         '<input class="cab-input cab-name" type="text" maxlength="12" placeholder="输入药名，如：降压药"' +
           (cur ? ' value="' + cur.name + '"' : '') + '>' +
-        '<div class="cab-fields">' +
-          '<label class="cab-field">' +
-            '<span class="cab-label">疗程（天）</span>' +
-            '<input class="cab-input cab-num" type="number" min="1" max="365" step="1" ' +
-              'inputmode="numeric" data-days value="' + days + '">' +
-          '</label>' +
-          '<div class="cab-field">' +
-            '<span class="cab-label">一日几次</span>' +
-            '<div class="cab-chips" role="group" aria-label="一日几次">' +
-              chipHtml('perday', 1, '次', perDay === 1) +
-              chipHtml('perday', 2, '次', perDay === 2) +
-              chipHtml('perday', 3, '次', perDay === 3) +
-            '</div>' +
-          '</div>' +
-          '<div class="cab-field">' +
-            '<span class="cab-label">一次几粒</span>' +
-            '<div class="cab-chips" role="group" aria-label="一次几粒">' +
-              chipHtml('perdose', 1, '粒', perDose === 1) +
-              chipHtml('perdose', 2, '粒', perDose === 2) +
-              chipHtml('perdose', 3, '粒', perDose === 3) +
-            '</div>' +
-          '</div>' +
-        '</div>' +
         (cur
           ? '<button type="button" class="cab-clear" data-clear>清空这个药仓</button>'
           : ''),
@@ -168,26 +119,12 @@
             var typed = (input && input.value || '').replace(/^\s+|\s+$/g, '');
             var bay = null;
 
-            var onDay = a.root.querySelector('[data-perday].is-on');
-            var onDose = a.root.querySelector('[data-perdose].is-on');
-            var nDay = onDay ? Number(onDay.getAttribute('data-perday')) : 1;
-            var nDose = onDose ? Number(onDose.getAttribute('data-perdose')) : 1;
-            var nDays = parseInt((a.root.querySelector('[data-days]') || {}).value, 10);
-            if (!nDays || nDays < 1) nDays = 30;
-            if (nDays > 365) nDays = 365;
-
             if (typed) {
-              bay = { medId: '', name: typed, perDay: nDay, perDose: nDose, days: nDays };
+              bay = { medId: '', name: typed };
             } else if (on) {
               var id = on.getAttribute('data-pick');
               var med = App.medById(id);
-              bay = {
-                medId: id,
-                name: med ? med.name : '未命名',
-                perDay: nDay,
-                perDose: nDose,
-                days: nDays
-              };
+              bay = { medId: id, name: med ? med.name : '未命名' };
             }
 
             if (!bay) {
@@ -199,7 +136,7 @@
             App.save();
             a.close();
             App.rerender();
-            App.toast('已放入第 ' + (i + 1) + ' 个药仓 · 一日' + nDay + '次');
+            App.toast('已放入第 ' + (i + 1) + ' 个药仓');
           }
         },
         { label: '取消', kind: 'ghost' }
@@ -219,17 +156,6 @@
         return;
       }
 
-      var chip = target.closest ? target.closest('[data-perday], [data-perdose]') : null;
-      if (chip) {
-        var attr = chip.hasAttribute('data-perday') ? 'data-perday' : 'data-perdose';
-        Array.prototype.forEach.call(api.root.querySelectorAll('[' + attr + ']'), function (el) {
-          var on = el === chip;
-          el.classList.toggle('is-on', on);
-          el.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        return;
-      }
-
       var pick = target.closest ? target.closest('[data-pick]') : null;
       if (!pick) return;
 
@@ -240,19 +166,6 @@
       var input = api.root.querySelector('.cab-name');
       var med = App.medById(pick.getAttribute('data-pick'));
       if (input && med) input.value = med.name;
-
-      var daysInput = api.root.querySelector('[data-days]');
-      if (daysInput && med) daysInput.value = med.daysLeft || 30;
-
-      var doseInput = api.root.querySelector('[data-perdose]');
-      if (doseInput && med) {
-        var want = Math.min(3, Math.max(1, med.perDose || 1));
-        Array.prototype.forEach.call(api.root.querySelectorAll('[data-perdose]'), function (el) {
-          var on = Number(el.getAttribute('data-perdose')) === want;
-          el.classList.toggle('is-on', on);
-          el.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-      }
     });
 
     /* 手动改药名时，取消已选中的药品，避免两处不一致 */
@@ -311,7 +224,7 @@
               }).join('') +
             '</div>' +
 
-            '<p class="cabx-tip">点药仓放药、改疗程；点复诊卡看复诊记录</p>' +
+            '<p class="cabx-tip">点药仓放药；点复诊卡看复诊记录</p>' +
             '<button type="button" class="cabx-dev" data-go="/devices">' +
               '蓝牙药盒 · 已连接' + C.icon('chevronRight', 'cabx-dev__chev', 15) +
             '</button>' +
