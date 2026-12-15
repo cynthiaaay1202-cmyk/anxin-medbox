@@ -146,8 +146,7 @@
   }
 
   App.registerPage('report', {
-    title: '复诊一页',
-    tab: 'report',
+    title: '复诊卡',
 
     render: function () {
       var st = reportStats();
@@ -165,6 +164,7 @@
         : '暂无在用药';
 
       return (
+        C.topbar({ title: '复诊卡' }) +
         '<div class="page__body report-body">' +
           '<header class="report-head">' +
             '<h1 class="report-head__title">复诊一页</h1>' +

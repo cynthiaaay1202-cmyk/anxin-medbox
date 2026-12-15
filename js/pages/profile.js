@@ -62,251 +62,81 @@
     );
   }
 
-  /* ---------------- 提醒时段 ---------------- */
+  /* ---------------- 联系家属 ---------------- */
 
-  var TIME_PRESETS = {
-    morning: { label: '早起后', times: ['06:30', '07:00', '07:30'] },
-    noon: { label: '午饭后', times: ['12:00', '12:30', '13:00'] },
-    night: { label: '睡前', times: ['20:30', '21:00', '21:30'] }
-  };
+  var FAMILY = [
+    { role: '女儿', name: '王女士', mask: '138 **** 8000', visible: true },
+    { role: '儿子', name: '李先生', mask: '139 **** 9000', visible: false }
+  ];
 
-  var TIME_KEYS = ['morning', 'noon', 'night'];
+  function familyHtml() {
+    var rows = FAMILY.map(function (f, i) {
+      return (
+        '<div class="pfam-row">' +
+          '<span class="pfam-ava">' + f.role.charAt(0) + '</span>' +
+          '<div class="pfam-main">' +
+            '<b class="pfam-name">' + f.role + ' ' + f.name + '</b>' +
+            '<span class="pfam-sub">' + f.mask +
+              (f.visible ? ' · 可看到用药记录' : '') + '</span>' +
+          '</div>' +
+          '<button type="button" class="pfam-call" data-family-call="' + i + '">' +
+            C.icon('phone', 'pfam-call__ic', 17) + '打电话' +
+          '</button>' +
+        '</div>'
+      );
+    }).join('');
 
-  function syncChips(root, key) {
-    var input = root.querySelector('[data-time="' + key + '"]');
-    var value = input ? input.value : '';
-    Array.prototype.forEach.call(root.querySelectorAll('[data-time-chip="' + key + '"]'), function (chip) {
-      chip.classList.toggle('is-active', chip.getAttribute('data-value') === value);
-    });
+    return (
+      '<section class="card pfam-card" aria-label="联系家属">' +
+        '<div class="pfam-list">' + rows + '</div>' +
+        '<button type="button" class="btn btn--ghost btn--block pfam-send" data-family-send>' +
+          C.icon('doc', 'btn__ic', 20) + '发送今天的用药近况' +
+        '</button>' +
+      '</section>'
+    );
   }
 
-  function openTimesSheet() {
-    var times = (App.state.settings && App.state.settings.times) || {};
-
-    var body = '<div class="times">' +
-      TIME_KEYS.map(function (key) {
-        var preset = TIME_PRESETS[key];
-        var current = times[key] || '';
-        return (
-          '<section class="times__sec">' +
-            '<span class="times__label">' + preset.label + '</span>' +
-            '<div class="times__chips">' +
-              preset.times.map(function (t) {
-                return (
-                  '<button type="button" class="times__chip' + (t === current ? ' is-active' : '') + '"' +
-                    ' data-time-chip="' + key + '" data-value="' + t + '" aria-pressed="' +
-                    (t === current ? 'true' : 'false') + '">' + t + '</button>'
-                );
-              }).join('') +
-            '</div>' +
-            '<label class="times__custom">' +
-              '<span class="times__custom-label">自定义时间</span>' +
-              '<input class="times__input" type="time" step="60" data-time="' + key + '"' +
-                ' value="' + current + '" aria-label="' + preset.label + '自定义时间">' +
-            '</label>' +
-          '</section>'
-        );
-      }).join('') +
-      '</div>' +
-      '<p class="profile-sheet__note">点常用时间即可选中；修改后会在下一顿提醒时生效（演示）。</p>';
-
-    var api = App.sheet({
-      title: '提醒时段',
-      sub: '每天三顿的提醒时间（演示）',
-      dismissible: false,
-      body: body,
+  function callFamily(i) {
+    var f = FAMILY[i];
+    if (!f) return;
+    App.sheet({
+      title: '给' + f.role + '打电话',
+      sub: f.mask + ' · 演示',
+      body: '<p class="profile-sheet__note">演示环境不会真的拨出电话；正式使用时会直接呼叫 ' +
+        f.mask + '。</p>',
       actions: [
+        { label: '取消', kind: 'ghost' },
         {
-          label: '保存',
+          label: '拨打',
           kind: 'primary',
-          close: false,
-          onClick: function (api) {
-            var inputs = api.root.querySelectorAll('[data-time]');
-            Array.prototype.forEach.call(inputs, function (input) {
-              var key = input.getAttribute('data-time');
-              if (input.value) App.state.settings.times[key] = input.value;
-            });
-            App.save();
-            api.close();
-            App.toast('提醒时段已保存');
-          }
-        },
-        { label: '取消', kind: 'ghost' }
+          onClick: function () { App.toast('正在呼叫 ' + f.role + '（演示）'); }
+        }
       ]
     });
-
-    Array.prototype.forEach.call(api.root.querySelectorAll('[data-time-chip]'), function (chip) {
-      chip.addEventListener('click', function () {
-        var key = chip.getAttribute('data-time-chip');
-        var input = api.root.querySelector('[data-time="' + key + '"]');
-        if (input) input.value = chip.getAttribute('data-value');
-        syncChips(api.root, key);
-        Array.prototype.forEach.call(
-          api.root.querySelectorAll('[data-time-chip="' + key + '"]'),
-          function (other) {
-            other.setAttribute('aria-pressed', other === chip ? 'true' : 'false');
-          }
-        );
-      });
-    });
-
-    Array.prototype.forEach.call(api.root.querySelectorAll('[data-time]'), function (input) {
-      input.addEventListener('input', function () {
-        var key = input.getAttribute('data-time');
-        syncChips(api.root, key);
-        Array.prototype.forEach.call(
-          api.root.querySelectorAll('[data-time-chip="' + key + '"]'),
-          function (chip) {
-            chip.setAttribute('aria-pressed',
-              chip.getAttribute('data-value') === input.value ? 'true' : 'false');
-          }
-        );
-      });
-    });
   }
 
-  /* ---------------- 记录与导出（P8） ---------------- */
+  function sendFamily() {
+    var st = App.state.report || {};
+    var taken = st.taken || 0;
+    var missed = st.missed || 0;
+    var days = App.activeMeds().length ? App.daysLeft() : 0;
 
-  function pad2(n) {
-    return (n < 10 ? '0' : '') + n;
-  }
-
-  function fmtSaved(iso) {
-    if (!iso) return '本次还没有保存过';
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return '本次还没有保存过';
-    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' +
-      pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-  }
-
-  function downloadBackup() {
-    var now = new Date();
-    var payload = {
-      app: 'anxin-medbox',
-      version: 1,
-      exportedAt: now.toISOString(),
-      state: App.state
-    };
-    try {
-      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'anxin-medbox-backup-' + now.getFullYear() + pad2(now.getMonth() + 1) +
-        pad2(now.getDate()) + '-' + pad2(now.getHours()) + pad2(now.getMinutes()) + '.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-      App.toast('备份文件已导出');
-    } catch (e) {
-      App.toast('导出失败，请稍后重试');
-    }
-  }
-
-  function importBackup(file, api) {
-    var reader = new FileReader();
-    reader.onload = function () {
-      var data = null;
-      try { data = JSON.parse(String(reader.result)); } catch (e) { data = null; }
-
-      var restored = data && data.state ? data.state : null;
-      var okVersion = data && (data.version === 1 || (restored && restored.version === 1));
-      var okShape = restored && Array.isArray(restored.meds) && Array.isArray(restored.doses);
-
-      if (!restored || !okVersion || !okShape) {
-        App.toast('备份文件版本不符，未改动原有数据');
-        return;
-      }
-
-      restored.version = 1;
-      window.AnxinData.save(restored);
-      App.state = window.AnxinData.load();
-      App.applyFont();
-      App.save();
-      if (api) api.close();
-      App.go('/home');
-      App.toast('备份已导入，已恢复到导出的状态');
-    };
-    reader.onerror = function () {
-      App.toast('文件读取失败，请重新选择');
-    };
-    reader.readAsText(file);
-  }
-
-  function openBackupSheet() {
-    var api = App.sheet({
-      title: '记录与导出',
-      sub: '演示数据 · 只保存在本机',
-      body:
-        '<div class="backup">' +
-          '<p class="backup__note">用药记录、余量和家属授权只保存在本机浏览器里。' +
-            '清理缓存、换手机或换浏览器都会丢失，建议定期导出备份。</p>' +
-          '<p class="backup__time">上次保存：<b>' + fmtSaved(App.state.lastSavedAt) + '</b></p>' +
-        '</div>' +
-        '<div class="backup__acts">' +
-          '<button type="button" class="btn btn--ghost btn--block" data-backup="export">' +
-            C.icon('download', 'btn__ic', 20) + '导出备份文件' +
-          '</button>' +
-          '<button type="button" class="btn btn--ghost btn--block" data-backup="import">' +
-            C.icon('doc', 'btn__ic', 20) + '导入备份文件' +
-          '</button>' +
-          '<button type="button" class="btn btn--primary btn--block" data-backup="report">' +
-            C.icon('clipboard', 'btn__ic', 20) + '查看复诊一页' +
-          '</button>' +
-          '<input type="file" class="backup__file" accept="application/json,.json" data-backup-file hidden>' +
-        '</div>',
-      actions: [{ label: '取消', kind: 'ghost' }]
-    });
-
-    var fileInput = api.root.querySelector('[data-backup-file]');
-
-    Array.prototype.forEach.call(api.root.querySelectorAll('[data-backup]'), function (btn) {
-      btn.addEventListener('click', function () {
-        var act = btn.getAttribute('data-backup');
-        if (act === 'export') {
-          downloadBackup();
-          return;
-        }
-        if (act === 'import') {
-          if (fileInput) fileInput.click();
-          return;
-        }
-        if (act === 'report') {
-          api.close();
-          App.go('/report');
-        }
-      });
-    });
-
-    if (fileInput) {
-      fileInput.addEventListener('change', function () {
-        var file = fileInput.files && fileInput.files[0];
-        if (!file) return;
-        importBackup(file, api);
-        fileInput.value = '';
-      });
-    }
-  }
-
-  /* ---------------- 设备与家属 ---------------- */
-
-  function openDevicesSheet() {
     App.sheet({
-      title: '设备与家属',
-      sub: '演示状态',
+      title: '发送今天的用药近况',
+      sub: '将发给女儿 王女士（演示）',
       body:
-        '<p class="profile-sheet__note">连接设备后，用药小结可以写入复诊身份牌；家属协同可让家人看到记录情况。</p>',
+        '<div class="pfam-report">' +
+          '<div class="pfam-report__row"><span>今天已记录</span><b class="num">' + taken + ' 顿</b></div>' +
+          '<div class="pfam-report__row"><span>记录为漏服</span><b class="num">' + missed + ' 顿</b></div>' +
+          '<div class="pfam-report__row"><span>最早用完的药</span><b class="num">还够 ' + days + ' 天</b></div>' +
+        '</div>' +
+        '<p class="profile-sheet__note">只发送上面这些信息，不包含药品照片和聊天记录。</p>',
       actions: [
+        { label: '取消', kind: 'ghost' },
         {
-          label: '连接设备',
+          label: '发送',
           kind: 'primary',
-          onClick: function () { App.go('/devices'); }
-        },
-        {
-          label: '家属协同',
-          kind: 'ghost',
-          onClick: function () { App.go('/family'); }
+          onClick: function () { App.toast('已发给女儿（演示）'); }
         }
       ]
     });
@@ -350,10 +180,6 @@
 
     render: function () {
       var s = App.state;
-      var voiceOn = !!(s.settings && s.settings.voice);
-      var times = (s.settings && s.settings.times) || { morning: '07:30', noon: '12:30', night: '21:00' };
-      var records = ((s.report && s.report.taken) || 0) + ((s.report && s.report.missed) || 0);
-      var familyOn = !!(s.family && s.family.enabled);
 
       return (
         '<div class="page__body profile-body">' +
@@ -384,25 +210,8 @@
             '</div>' +
           '</section>' +
 
-          '<h2 class="profile-section">常用设置</h2>' +
-          '<div class="profile-grid">' +
-            tileHtml({
-              action: 'times', icon: 'clock', label: '提醒时段',
-              value: '早 ' + times.morning + '<br>中 ' + times.noon + ' · 晚 ' + times.night
-            }) +
-            tileHtml({
-              action: 'voice', icon: 'speaker', label: '语音提醒',
-              value: voiceOn ? '已开启' : '已关闭', on: voiceOn, pressed: voiceOn
-            }) +
-            tileHtml({
-              action: 'export', icon: 'doc', label: '记录与导出',
-              value: records ? records + ' 条记录' : '还没有记录'
-            }) +
-            tileHtml({
-              action: 'devices', icon: 'deviceBox', label: '设备与家属',
-              value: familyOn ? '家属可见' : '仅本机'
-            }) +
-          '</div>' +
+          '<h2 class="profile-section">联系家属</h2>' +
+          familyHtml() +
 
           '<h2 class="profile-section">账号</h2>' +
           '<div class="profile-grid">' +
@@ -438,26 +247,14 @@
         });
       });
 
-      /* 语音开关 */
-      var voiceTile = root.querySelector('[data-profile="voice"]');
-      var voiceValue = voiceTile.querySelector('.profile-tile__value');
-
-      function toggleVoice() {
-        var on = !App.state.settings.voice;
-        App.state.settings.voice = on;
-        App.save();
-        voiceTile.setAttribute('aria-pressed', on ? 'true' : 'false');
-        voiceValue.textContent = on ? '已开启' : '已关闭';
-        voiceValue.classList.toggle('is-on', on);
-        App.toast(on ? '语音提醒已开启' : '语音提醒已关闭');
-      }
-
-      voiceTile.addEventListener('click', toggleVoice);
-
-      /* 提醒时段 / 设备与家属 / 记录与导出 */
-      root.querySelector('[data-profile="times"]').addEventListener('click', openTimesSheet);
-      root.querySelector('[data-profile="devices"]').addEventListener('click', openDevicesSheet);
-      root.querySelector('[data-profile="export"]').addEventListener('click', openBackupSheet);
+      /* 联系家属 */
+      Array.prototype.forEach.call(root.querySelectorAll('[data-family-call]'), function (btn) {
+        btn.addEventListener('click', function () {
+          callFamily(Number(btn.getAttribute('data-family-call')));
+        });
+      });
+      var send = root.querySelector('[data-family-send]');
+      if (send) send.addEventListener('click', sendFamily);
 
       /* 账号 */
       root.querySelector('[data-profile="logout"]').addEventListener('click', openLogout);

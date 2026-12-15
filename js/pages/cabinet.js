@@ -149,7 +149,9 @@
       return (
         '<div class="page__body cabx-body">' +
           '<div class="cabx-front">' +
-            '<div class="cabx-card"><span>复诊卡</span><i></i></div>' +
+            '<button type="button" class="cabx-card" data-report-card aria-label="查看复诊卡">' +
+              '<span>复诊卡</span><i></i>' +
+            '</button>' +
             '<span class="cabx-slot" aria-hidden="true"></span>' +
 
             '<div class="cabx-screen">' +
@@ -166,7 +168,11 @@
               }).join('') +
             '</div>' +
 
-            '<p class="cabx-tip">点药仓，放入或更换药品</p>' +
+            '<p class="cabx-tip">点药仓，放入或更换药品；点复诊卡看复诊信息</p>' +
+            '<button type="button" class="cabx-dev" data-go="/devices">' +
+              '蓝牙药盒 · ' + (App.state.devices && App.state.devices.box === 'connected' ? '已连接' : '未连接') +
+              C.icon('chevronRight', 'cabx-dev__chev', 15) +
+            '</button>' +
           '</div>' +
 
           '<div class="cab-links">' +
@@ -181,6 +187,11 @@
       if (App.state._cabSeeded) {
         App.state._cabSeeded = false;
         App.save();
+      }
+
+      var card = root.querySelector('[data-report-card]');
+      if (card) {
+        card.addEventListener('click', function () { App.go('/report'); });
       }
 
       Array.prototype.forEach.call(root.querySelectorAll('[data-bay]'), function (btn) {

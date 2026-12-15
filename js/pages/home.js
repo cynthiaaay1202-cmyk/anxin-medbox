@@ -110,15 +110,11 @@
     },
     {
       target: '.tabbar__item:nth-child(2)',
-      text: '「药匣」：所有药、用法，还有药还够几天。'
+      text: '「药匣」：四种药都放在这里，点药盒上的复诊卡能看复诊记录。'
     },
     {
       target: '.tabbar__item:nth-child(3)',
-      text: '「复诊」：把最近的记录带给医生看。'
-    },
-    {
-      target: '.tabbar__item:nth-child(4)',
-      text: '「我的」：字体大小、提醒时间、账号都在这。'
+      text: '「我的」：字体大小、联系家属、账号都在这。'
     }
   ];
 

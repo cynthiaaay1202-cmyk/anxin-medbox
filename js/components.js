@@ -272,7 +272,6 @@
   var TABS = [
     { key: 'home', label: '今日', icon: 'home', href: '#/home' },
     { key: 'cabinet', label: '药匣', icon: 'cabinet', href: '#/cabinet' },
-    { key: 'report', label: '复诊', icon: 'clipboard', href: '#/report' },
     { key: 'profile', label: '我的', icon: 'user', href: '#/profile' }
   ];
 
