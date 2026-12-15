@@ -79,9 +79,20 @@
 }
 
 .conn-stage .conn-shadow {
-  top: 272px;
+  top: 292px;
   bottom: auto;
-  width: 140px;
+  width: 150px;
+}
+
+/* 摄影棚式的柔光背景，衬托真实产品照片 */
+.conn-stage::before {
+  content: '';
+  position: absolute;
+  width: 250px;
+  height: 290px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 76%);
+  pointer-events: none;
 }
 
 .conn-3d {
@@ -91,7 +102,7 @@
 
 .conn-3d--box {
   width: 150px;
-  height: 210px;
+  height: 266px;
 }
 
 .conn-stage .conn-3d--box {
@@ -132,27 +143,36 @@
 .box-face--front,
 .box-face--back {
   width: 150px;
-  height: 210px;
-  margin: -105px 0 0 -75px;
-  border-radius: 26px;
+  height: 266px;
+  margin: -133px 0 0 -75px;
+  border-radius: 30px;
 }
 
 .box-face--front {
-  transform: translateZ(23px);
-  background: linear-gradient(170deg, #f7f5ef 0%, #eeece4 100%);
+  transform: translateZ(24px);
+  background: #f6f3ec;
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
 }
 
+.box-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  mix-blend-mode: multiply;
+}
+
 .box-face--back {
-  transform: rotateY(180deg) translateZ(23px);
+  transform: rotateY(180deg) translateZ(24px);
   background: #f1efe8;
 }
 
 .box-face--left,
 .box-face--right {
-  width: 46px;
-  height: 210px;
-  margin: -105px 0 0 -23px;
+  width: 48px;
+  height: 266px;
+  margin: -133px 0 0 -24px;
   border-radius: 16px;
 }
 
@@ -162,13 +182,13 @@
 .box-face--top,
 .box-face--bottom {
   width: 150px;
-  height: 46px;
-  margin: -23px 0 0 -75px;
+  height: 48px;
+  margin: -24px 0 0 -75px;
   border-radius: 20px;
 }
 
 .box-face--top {
-  transform: rotateX(90deg) translateZ(105px);
+  transform: rotateX(90deg) translateZ(133px);
   background: linear-gradient(180deg, #f5f3ed, #e6e4dc);
   display: flex;
   align-items: center;
@@ -176,146 +196,11 @@
 }
 
 .box-face--bottom {
-  transform: rotateX(-90deg) translateZ(105px);
+  transform: rotateX(-90deg) translateZ(133px);
   background: #e2e0d8;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-/* 复诊卡（从顶部卡槽伸出） */
-.box-card {
-  position: absolute;
-  left: 27px;
-  top: -46px;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  width: 96px;
-  height: 52px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #e9f1f5, #d6e4ea);
-  box-shadow: 0 2px 6px rgba(31, 76, 158, 0.12);
-  transform: translateZ(23px) rotateX(-8deg);
-  font-size: 8px;
-  letter-spacing: 1px;
-  color: #3f6b7a;
-}
-
-.box-card i {
-  width: 22px;
-  height: 9px;
-  border: 1px solid rgba(63, 107, 122, 0.55);
-  border-bottom: 0;
-  border-radius: 12px 12px 0 0;
-}
-
-/* 屏幕 */
-.p-screen {
-  position: absolute;
-  left: 13px;
-  right: 13px;
-  top: 28px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 84px;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #dcdfe4, #d2d6dc);
-  box-shadow: inset 0 2px 6px rgba(31, 40, 60, 0.12);
-}
-
-.p-sun { color: #5b9fb3; }
-
-.p-screen-title {
-  font-size: 11px;
-  font-weight: 700;
-  color: #23282f;
-}
-
-/* 我吃了 */
-.p-eat {
-  position: absolute;
-  left: 50%;
-  top: 104px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #5ea6b9, #3d8399);
-  box-shadow: 0 0 0 4px #f2f0e9, 0 4px 8px rgba(31, 76, 158, 0.18);
-  color: #fff;
-  font-size: 8px;
-  letter-spacing: 0.5px;
-}
-
-/* 四个药仓 */
-.p-bays {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  display: flex;
-  gap: 6px;
-  height: 76px;
-}
-
-.pbay {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.pbay__tube {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 2px;
-  width: 100%;
-  height: 52px;
-  padding: 3px 2px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
-  box-shadow: inset 0 0 6px rgba(31, 76, 158, 0.12);
-}
-
-.pbay__tray {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  width: 100%;
-  height: 16px;
-  border-radius: 5px;
-  background: rgba(243, 246, 248, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: inset 0 1px 2px rgba(31, 76, 158, 0.1);
-}
-
-.pbay__tube s,
-.pbay__tray s {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff, #eef2f5 55%, #c9d4da);
-  box-shadow: 0 1px 1px rgba(31, 76, 158, 0.18);
-}
-
-.pbay:first-child .pbay__tray {
-  border-color: #ffd9a0;
-  box-shadow: 0 0 10px 2px rgba(255, 186, 84, 0.55);
 }
 
 .box-slot {
@@ -366,7 +251,7 @@
 .box-feet {
   position: absolute;
   display: flex;
-  gap: 96px;
+  gap: 30px;
 }
 
 .box-feet i {
@@ -786,18 +671,18 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 268px;
+  height: 288px;
   margin-top: 10px;
 }
 
 .done-stage .conn-shadow {
-  top: 244px;
+  top: 258px;
   bottom: auto;
-  width: 160px;
+  width: 146px;
 }
 
 .done-3d.conn-3d--box {
-  transform: translateY(16px);
+  transform: translateY(4px);
 }
 
 .done-3d .box3d {
@@ -892,12 +777,27 @@
   position: relative;
   width: 100%;
   max-width: 330px;
-  margin-top: 92px;
+  margin-top: 112px;
   padding: 14px 16px 16px;
   border-radius: 34px;
   background: linear-gradient(170deg, #f8f6f0 0%, #eeece4 62%, #e9e7df 100%);
   box-shadow: 0 20px 44px rgba(31, 76, 158, 0.16), inset 0 0 0 3px rgba(255, 255, 255, 0.9);
   animation: cabxIn 460ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+/* 顶部箱沿：把复诊卡插进去的部分挡住，看起来真的插在箱子里 */
+.cabx-front::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  height: 26px;
+  border-radius: 34px 34px 0 0;
+  background: linear-gradient(180deg, #f8f6f0 0%, #f2f0e9 100%);
+  box-shadow: 0 2px 3px rgba(31, 76, 158, 0.06);
+  pointer-events: none;
 }
 
 @keyframes cabxIn {
@@ -909,16 +809,17 @@
 .cabx-card {
   position: absolute;
   left: 50%;
-  top: -46px;
+  top: -72px;
   z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
+  justify-content: flex-start;
+  gap: 6px;
   width: 150px;
-  height: 64px;
-  border-radius: 8px;
+  height: 96px;
+  padding-top: 12px;
+  border-radius: 6px;
   background: linear-gradient(180deg, #eaf2f6, #d7e5eb);
   box-shadow: 0 -2px 8px rgba(31, 76, 158, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
   transform: translateX(-50%);
@@ -929,7 +830,7 @@
 }
 
 .cabx-card.is-pulling {
-  transform: translateX(-50%) translateY(-34px) rotate(-1.4deg);
+  transform: translateX(-50%) translateY(-32px) rotate(-1deg);
   box-shadow: 0 16px 24px rgba(31, 76, 158, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
 }
 
@@ -938,24 +839,25 @@
 }
 
 .cabx-card i {
-  width: 34px;
-  height: 12px;
+  width: 58px;
+  height: 22px;
   border: 1px solid rgba(63, 107, 122, 0.55);
   border-bottom: 0;
-  border-radius: 16px 16px 0 0;
+  border-radius: 30px 30px 0 0;
 }
 
 .cabx-slot {
   position: absolute;
   left: 50%;
-  top: -4px;
-  z-index: 0;
-  width: 158px;
+  top: -5px;
+  z-index: 3;
+  width: 160px;
   height: 9px;
   border-radius: 5px;
   background: #dcd8cd;
   box-shadow: inset 0 1px 2px rgba(31, 40, 60, 0.18);
   transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .cabx-screen {
