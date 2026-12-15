@@ -13,41 +13,33 @@
   /* ---------------- 3D 一周药盒 ---------------- */
 
   function box3d() {
-    var grid = DAYS.map(function (day, di) {
-      var cells = '';
-      for (var j = 0; j < 3; j++) {
-        var open = (di === 2 && j === 1) ? ' is-open' : '';
-        cells +=
-          '<i class="box-cell' + open + '">' +
-            '<s></s>' + (open ? '<s></s>' : '') +
-          '</i>';
-      }
-      return (
-        '<div class="box-row">' +
-          '<span class="box-day' + (di === 2 ? ' is-today' : '') + '">' + day + '</span>' +
-          cells +
-        '</div>'
-      );
-    }).join('');
+    var bays = '';
+    for (var i = 0; i < 4; i++) {
+      bays +=
+        '<span class="pbay">' +
+          '<i class="pbay__tube"><s></s><s></s><s></s><s></s><s></s></i>' +
+          '<i class="pbay__tray"><s></s><s></s></i>' +
+        '</span>';
+    }
 
     return (
       '<div class="box3d">' +
-        '<div class="box-face box-face--top">' +
-          '<div class="box-top-head"><span></span><b>早</b><b>中</b><b>晚</b></div>' +
-          '<div class="box-grid">' + grid + '</div>' +
-        '</div>' +
+        '<div class="box-card"><span>复诊卡</span><i></i></div>' +
         '<div class="box-face box-face--front">' +
-          '<span class="box-strip"></span>' +
-          '<div class="box-brand"><span class="box-mark">' + C.logo(16) + '</span>安心药匣</div>' +
-          '<span class="box-sub">一周药盒 · 7 天 × 早中晚</span>' +
-          '<span class="box-foot"><span class="box-led"></span>蓝牙</span>' +
+          '<div class="p-screen">' +
+            '<span class="p-sun">' + C.icon('sunRise', '', 20) + '</span>' +
+            '<b class="p-screen-title">现在吃：降压药</b>' +
+          '</div>' +
+          '<span class="p-eat">我吃了</span>' +
+          '<div class="p-bays">' + bays + '</div>' +
         '</div>' +
         '<div class="box-face box-face--back">' +
           '<div class="box-code"></div>' +
-          '<span class="box-back-text">早 07:30 · 午 12:30 · 晚 21:00 ｜ 演示</span>' +
+          '<span class="box-back-text">安心药匣 · 智能药盒<br>早 07:30 · 午 12:30 · 晚 21:00</span>' +
         '</div>' +
         '<div class="box-face box-face--left"></div>' +
         '<div class="box-face box-face--right"><span class="box-usb"></span></div>' +
+        '<div class="box-face box-face--top"><span class="box-slot"></span></div>' +
         '<div class="box-face box-face--bottom"><span class="box-feet"><i></i><i></i><i></i><i></i></span></div>' +
       '</div>'
     );
@@ -86,8 +78,8 @@
   /* ---------------- 连接中 ---------------- */
 
   var TIMING = {
-    box: { pair: 1200, read: 3700, done: 7400 },
-    card: { pair: 1000, read: 3100, done: 6200 }
+    box: { pair: 1400, read: 5000, done: 10000 },
+    card: { pair: 1200, read: 4200, done: 8400 }
   };
 
   App.registerPage('connect', {
@@ -126,7 +118,7 @@
           '</ol>' +
 
           '<button type="button" class="btn btn--ghost conn-cancel" data-cancel>取消连接</button>' +
-          '<p class="conn-tip">连接过程约需几秒，请保持设备靠近手机</p>' +
+          '<p class="conn-tip">连接过程约需几秒到十几秒，请保持设备靠近手机</p>' +
         '</div>'
       );
     },
@@ -271,7 +263,7 @@
 
       var rows = isCard
         ? [['卡号', 'AX 2026 0042'], ['最近写入', '演示数据'], ['用途', '复诊时给医生看']]
-        : [['设备', '一周药盒 · 7 天 × 早中晚'], ['电量', (App.state.devices.boxBattery || 62) + '%'],
+        : [['设备', '智能药盒 · 四药仓'], ['电量', (App.state.devices.boxBattery || 62) + '%'],
            ['提醒', '早 07:30 · 中 12:30 · 晚 21:00']];
 
       var info = rows.map(function (row) {

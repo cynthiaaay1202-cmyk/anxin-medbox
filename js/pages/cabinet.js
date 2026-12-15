@@ -1,5 +1,5 @@
 /* ============================================================
-   18 药匣（药品清单 · 设计稿缺失的补充页）
+   18 药匣：智能药盒正面（复诊卡 + 屏幕 + 四药仓）
    ============================================================ */
 
 (function () {
@@ -7,123 +7,199 @@
 
   var C = window.Components;
 
-  function stockText(med) {
-    if (typeof med.stock === 'number') {
-      return '剩余 <b class="num">' + med.stock + '</b> 片';
+  /* ---------------- 数据 ---------------- */
+
+  function bays() {
+    if (!Array.isArray(App.state.cabinetBays)) {
+      App.state.cabinetBays = [0, 1, 2, 3].map(function (i) {
+        var m = App.activeMeds()[i];
+        return m ? { medId: m.id, name: m.name } : null;
+      });
+      App.state._cabSeeded = true;
     }
-    return '余量待核对';
+    return App.state.cabinetBays;
   }
 
-  function medCard(med) {
-    var tone = med.tone === 'teal' ? 'teal' : 'blue';
+  function currentDose() {
+    var ds = App.state.doses || [];
+    for (var i = 0; i < ds.length; i++) {
+      if (ds[i].status === 'pending') return ds[i];
+    }
+    return null;
+  }
+
+  /* ---------------- 视图 ---------------- */
+
+  function pills(n, cls) {
+    var out = '';
+    for (var i = 0; i < n; i++) out += '<s class="' + cls + '"></s>';
+    return out;
+  }
+
+  function bayHtml(bay, i, active) {
     return (
-      '<article class="card card--tap cab-med" role="button" tabindex="0" data-go="/med/' + med.id + '">' +
-        '<span class="cab-med__ic cab-med__ic--' + tone + '">' + C.medPhoto(med, 'cab-med__photo') + '</span>' +
-        '<div class="cab-med__main">' +
-          '<h2 class="cab-med__name">' + med.name + '</h2>' +
-          '<p class="cab-med__usage">' + (med.usage || '用法待核对') + '</p>' +
-        '</div>' +
-        '<div class="cab-med__stock' + (typeof med.stock === 'number' ? '' : ' is-pending') + '">' +
-          stockText(med) +
-        '</div>' +
-      '</article>'
+      '<button type="button" class="cabx-bay' + (bay ? '' : ' is-empty') +
+        (bay && active ? ' is-active' : '') + '" data-bay="' + i + '" ' +
+        'aria-label="第 ' + (i + 1) + ' 个药仓，' + (bay ? bay.name : '空') + '">' +
+        '<span class="cabx-tube">' +
+          (bay ? pills(8, 'cabx-pill') : '<b class="cabx-plus">＋</b>') +
+        '</span>' +
+        '<i class="cabx-tray">' + (bay ? pills(2, 'cabx-pill cabx-pill--sm') : '') + '</i>' +
+        '<span class="cabx-name">' + (bay ? bay.name : '空药仓') + '</span>' +
+      '</button>'
     );
   }
 
-  function entries() {
-    return (
-      '<section class="card cab-entries" aria-label="药匣入口">' +
-        '<button type="button" class="cab-entry" data-go="/supply">' +
-          '<span class="cab-entry__ic">' + C.icon('bottle', '', 22) + '</span>' +
-          '<span class="cab-entry__main">' +
-            '<span class="cab-entry__title">疗程与余量</span>' +
-            '<span class="cab-entry__sub">看看药还够几天</span>' +
-          '</span>' +
-          '<span class="cab-entry__chev">' + C.icon('chevronRight', '', 19) + '</span>' +
-        '</button>' +
-        '<button type="button" class="cab-entry" data-act="remind">' +
-          '<span class="cab-entry__ic">' + C.icon('bell', '', 22) + '</span>' +
-          '<span class="cab-entry__main">' +
-            '<span class="cab-entry__title">余药提醒设置</span>' +
-            '<span class="cab-entry__sub">药快用完时提前准备</span>' +
-          '</span>' +
-          '<span class="cab-entry__chev">' + C.icon('chevronRight', '', 19) + '</span>' +
-        '</button>' +
-      '</section>'
-    );
-  }
+  /* ---------------- 填药 ---------------- */
 
-  function emptyState() {
-    return (
-      '<section class="card cab-empty">' +
-        '<span class="cab-empty__ic">' + C.icon('cabinet', '', 30) + '</span>' +
-        '<h2 class="cab-empty__title">药匣还是空的</h2>' +
-        '<p class="cab-empty__text">跟着引导，把早、中、晚三顿各加一种药，就能按顿提醒你吃药。</p>' +
-        '<button type="button" class="btn btn--primary btn--block cab-empty__cta" data-go="/guide">' +
-          '跟着引导添加用药' +
-        '</button>' +
-      '</section>'
-    );
-  }
+  function openFill(root, i) {
+    var list = App.activeMeds();
+    var rows = list.map(function (m) {
+      return (
+        '<button type="button" class="cab-pick" data-pick="' + m.id + '">' +
+          '<span class="cab-pick__name">' + m.name + '</span>' +
+          '<span class="cab-pick__sub">' + (m.usage || '用法待核对') + '</span>' +
+        '</button>'
+      );
+    }).join('');
 
-  function openRemindSheet() {
     var api = App.sheet({
-      title: '余药提醒设置',
-      sub: '演示状态 · 不会真实推送',
+      title: '第 ' + (i + 1) + ' 个药仓',
+      sub: '选择放进去的药，或直接输入药名',
       body:
-        '<div class="cab-remind">' +
-          '<div class="cab-remind__row">' +
-            '<div class="cab-remind__main">' +
-              '<p class="cab-remind__title">药量不足 7 天时提醒</p>' +
-              '<p class="cab-remind__sub">每天提醒一次，直到补药或改用量</p>' +
-            '</div>' +
-            '<button type="button" class="cab-remind__toggle" data-switch aria-pressed="true" aria-label="药量不足提醒">' +
-              '<span class="switch is-on"></span>' +
-            '</button>' +
-          '</div>' +
-          '<p class="cab-remind__note">提醒只发给本人；是否同步给家属，由「家属协同」决定。</p>' +
-        '</div>',
-      actions: [{ label: '知道了', kind: 'ghost' }]
+        (rows ? '<div class="cab-picks">' + rows + '</div>' : '') +
+        '<input class="cab-input" type="text" maxlength="12" placeholder="输入药名，如：降压药">',
+      actions: [
+        {
+          label: '保存',
+          kind: 'primary',
+          close: false,
+          onClick: function (a) {
+            var on = a.root.querySelector('[data-pick].is-on');
+            var input = a.root.querySelector('.cab-input');
+            var typed = (input && input.value || '').replace(/^\s+|\s+$/g, '');
+            var bay = null;
+
+            if (typed) {
+              bay = { medId: '', name: typed };
+            } else if (on) {
+              var id = on.getAttribute('data-pick');
+              var med = App.medById(id);
+              bay = { medId: id, name: med ? med.name : '未命名' };
+            }
+
+            if (!bay) {
+              App.toast('先选一种药，或输入药名');
+              return;
+            }
+
+            App.state.cabinetBays[i] = bay;
+            App.save();
+            a.close();
+            App.rerender();
+            App.toast('已放入第 ' + (i + 1) + ' 个药仓');
+          }
+        },
+        {
+          label: '清空这个药仓',
+          kind: 'ghost',
+          onClick: function () {
+            App.state.cabinetBays[i] = null;
+            App.save();
+            App.rerender();
+            App.toast('第 ' + (i + 1) + ' 个药仓已清空');
+          }
+        },
+        { label: '取消', kind: 'ghost' }
+      ]
     });
 
-    var toggle = api.root.querySelector('[data-switch]');
-    if (!toggle) return;
-    toggle.addEventListener('click', function () {
-      var sw = toggle.querySelector('.switch');
-      var on = sw.classList.toggle('is-on');
-      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
-      App.toast(on ? '余药提醒已开启（演示）' : '余药提醒已关闭（演示）');
+    api.root.addEventListener('click', function (e) {
+      var pick = e.target.closest ? e.target.closest('[data-pick]') : null;
+      if (!pick) return;
+      Array.prototype.forEach.call(api.root.querySelectorAll('[data-pick]'), function (el) {
+        el.classList.toggle('is-on', el === pick);
+      });
+      var input = api.root.querySelector('.cab-input');
+      if (input) input.value = '';
     });
   }
+
+  /* ---------------- 页面 ---------------- */
 
   App.registerPage('cabinet', {
     title: '药匣',
     tab: 'cabinet',
 
     render: function () {
-      var meds = App.activeMeds();
+      var list = bays();
+      var dose = currentDose();
+      var med = dose ? App.medById((dose.medIds || [])[0]) : null;
 
-      var head =
-        '<header class="cab-head">' +
-          '<div>' +
-            '<h1 class="cab-title">药匣</h1>' +
-            '<p class="cab-sub">共 <span class="num">' + meds.length + '</span> 种在用药</p>' +
+      var screenTitle = med ? '现在吃：' + med.name : '今天已记好';
+      var screenSub = dose
+        ? dose.time + ' · ' + dose.label
+        : '三顿都记好了，按时吃药真棒';
+
+      var firstFilled = -1;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i]) { firstFilled = i; break; }
+      }
+
+      return (
+        '<div class="page__body cabx-body">' +
+          '<div class="cabx-front">' +
+            '<div class="cabx-card"><span>复诊卡</span><i></i></div>' +
+            '<span class="cabx-slot" aria-hidden="true"></span>' +
+
+            '<div class="cabx-screen">' +
+              '<span class="cabx-sun">' + C.icon('sunRise', '', 34) + '</span>' +
+              '<p class="cabx-screen-title">' + screenTitle + '</p>' +
+              '<p class="cabx-screen-sub">' + screenSub + '</p>' +
+            '</div>' +
+
+            '<button type="button" class="cabx-eat" data-eat>我吃了</button>' +
+
+            '<div class="cabx-bays" aria-label="四个药仓">' +
+              list.map(function (bay, idx) {
+                return bayHtml(bay, idx, idx === firstFilled);
+              }).join('') +
+            '</div>' +
+
+            '<p class="cabx-tip">点药仓，放入或更换药品</p>' +
           '</div>' +
-          '<button type="button" class="cab-add" data-go="/scan" aria-label="添加药品">' +
-            C.icon('plus', '', 17) + '添加' +
-          '</button>' +
-        '</header>';
 
-      var content = meds.length
-        ? '<section class="cab-list" aria-label="在用药">' + meds.map(medCard).join('') + '</section>' + entries()
-        : emptyState();
-
-      return '<div class="page__body cab-body">' + head + content + '</div>';
+          '<div class="cab-links">' +
+            '<button type="button" class="cab-link" data-go="/supply">疗程与余量</button>' +
+            '<button type="button" class="cab-link" data-go="/scan">添加药品</button>' +
+          '</div>' +
+        '</div>'
+      );
     },
 
     mount: function (root) {
-      var remind = root.querySelector('[data-act="remind"]');
-      if (remind) remind.addEventListener('click', openRemindSheet);
+      if (App.state._cabSeeded) {
+        App.state._cabSeeded = false;
+        App.save();
+      }
+
+      Array.prototype.forEach.call(root.querySelectorAll('[data-bay]'), function (btn) {
+        btn.addEventListener('click', function () {
+          openFill(root, Number(btn.getAttribute('data-bay')));
+        });
+      });
+
+      var eat = root.querySelector('[data-eat]');
+      if (eat) {
+        eat.addEventListener('click', function () {
+          var dose = currentDose();
+          if (dose) {
+            App.go('/dose/' + dose.id);
+          } else {
+            App.toast('今天三顿都记好了');
+          }
+        });
+      }
     }
   });
 })();
