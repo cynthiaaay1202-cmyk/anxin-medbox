@@ -11,7 +11,7 @@
   var DEVICES = [
     { key: 'box', name: '药盒', icon: 'deviceBox', delay: 0 },
     { key: 'bp', name: '血压计', icon: 'bpMonitor', delay: 1500 },
-    { key: 'card', name: '复诊身份牌', icon: 'idCard', delay: 2000 }
+    { key: 'card', name: '复诊卡', icon: 'idCard', delay: 2000 }
   ];
 
   var timers = {};
@@ -33,9 +33,9 @@
       if (st === 'connecting') return '血压计正在连接';
       return '血压计未连接';
     }
-    if (st === 'connected') return '身份牌已连接';
-    if (st === 'connecting') return '身份牌正在连接';
-    return '身份牌未连接';
+    if (st === 'connected') return '复诊卡已连接';
+    if (st === 'connecting') return '复诊卡正在连接';
+    return '复诊卡未连接';
   }
 
   function actionHtml(key) {
@@ -147,7 +147,7 @@
     if (key === 'bp') {
       App.toast('血压计已连接');
     } else if (key === 'card' && manual) {
-      App.toast('身份牌已连接');
+      App.toast('复诊卡已连接');
     }
   }
 
@@ -215,7 +215,7 @@
           return;
         }
 
-        /* 药盒 / 身份牌：进入 3D 连接页 */
+        /* 药盒 / 复诊卡：进入 3D 连接页 */
         if (key === 'box' || key === 'card') {
           App.go('/connect/' + key);
           return;

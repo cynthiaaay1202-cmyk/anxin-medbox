@@ -95,7 +95,7 @@
     );
   }
 
-  /* 04 复诊身份卡 + 蓝牙 + 已连接浮层 */
+  /* 04 复诊卡 + 蓝牙 + 已连接浮层 */
   function artCard() {
     return (
       '<svg class="onb-art__svg" viewBox="0 0 240 240" fill="none" aria-hidden="true">' +
@@ -120,9 +120,9 @@
 
         '<rect x="112" y="152" width="118" height="64" rx="12" fill="#a8c0e0" opacity=".35"/>' +
         '<rect x="108" y="146" width="118" height="64" rx="12" fill="#fff"/>' +
-        '<text x="122" y="172" font-size="12" font-weight="700" fill="#18233A" font-family="-apple-system, PingFang SC, sans-serif">复诊身份卡</text>' +
+        '<text x="122" y="172" font-size="12" font-weight="700" fill="#18233A" font-family="-apple-system, PingFang SC, sans-serif">复诊卡</text>' +
         '<path d="m122 189 3.6 3.6 6.4-7" stroke="#2F6BE0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<text x="137" y="194" font-size="10.5" fill="#5A6B82" font-family="-apple-system, PingFang SC, sans-serif">身份卡已连接</text>' +
+        '<text x="137" y="194" font-size="10.5" fill="#5A6B82" font-family="-apple-system, PingFang SC, sans-serif">复诊卡已连接</text>' +
       '</svg>'
     );
   }
@@ -144,8 +144,8 @@
       art: artSupply
     },
     {
-      title: '连接复诊身份卡',
-      desc: '把用药小结写入身份卡。<br>复诊时，带给医生看。',
+      title: '连接复诊卡',
+      desc: '把用药小结写入复诊卡。<br>复诊时，带给医生看。',
       art: artCard
     }
   ];

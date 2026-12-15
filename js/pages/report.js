@@ -124,8 +124,8 @@
   function writeCard(btn) {
     if (App.state.devices.card !== 'connected') {
       App.confirm({
-        title: '复诊身份卡还没有连接',
-        text: '连接后可以把用药小结写入身份卡，复诊时带给医生看。',
+        title: '复诊卡还没有连接',
+        text: '连接后可以把用药小结写入复诊卡，复诊时带给医生看。',
         okText: '去连接',
         cancelText: '稍后',
         onOk: function () { App.go('/devices'); }
@@ -141,7 +141,7 @@
     setTimeout(function () {
       btn.disabled = false;
       btn.innerHTML = original;
-      App.toast('已写入身份牌（演示）');
+      App.toast('已写入复诊卡（演示）');
     }, 1200);
   }
 
@@ -187,7 +187,7 @@
 
         '<div class="page__footer report-footer">' +
           '<button type="button" class="btn btn--primary btn--block" data-report="write">' +
-            '<span class="btn__ic">' + C.icon('idCard', '', 22) + '</span>写入身份牌' +
+            '<span class="btn__ic">' + C.icon('idCard', '', 22) + '</span>写入复诊卡' +
           '</button>' +
           '<button type="button" class="btn btn--ghost btn--block" data-report="export">' +
             '<span class="btn__ic">' + C.icon('export', '', 22) + '</span>导出给医生' +

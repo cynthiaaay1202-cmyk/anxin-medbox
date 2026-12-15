@@ -1,6 +1,6 @@
 /* ============================================================
    18 蓝牙连接中 / 连接成功
-   一周药盒（7 天 × 早中晚 21 格）与身份牌
+   一周药盒（7 天 × 早中晚 21 格）与复诊卡
    ============================================================ */
 
 .conn-body {
@@ -75,13 +75,13 @@
   width: 170px;
   height: 14px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(56, 62, 74, 0.2), rgba(56, 62, 74, 0) 72%);
+  background: radial-gradient(ellipse at center, rgba(56, 62, 74, 0.26), rgba(56, 62, 74, 0) 72%);
 }
 
 .conn-stage .conn-shadow {
-  top: 274px;
+  top: 288px;
   bottom: auto;
-  width: 150px;
+  width: 142px;
 }
 
 /* 摄影棚式的柔光背景，衬托真实产品照片 */
@@ -101,8 +101,8 @@
 }
 
 .conn-3d--box {
-  width: 150px;
-  height: 220px;
+  width: 140px;
+  height: 255px;
 }
 
 .conn-stage .conn-3d--box {
@@ -142,84 +142,73 @@
 
 .box-face--front,
 .box-face--back {
-  width: 150px;
-  height: 220px;
-  margin: -110px 0 0 -75px;
-  border-radius: 34px;
+  width: 140px;
+  height: 255px;
+  margin: -127.5px 0 0 -70px;
+  border-radius: 30px;
 }
 
 .box-face--front {
-  transform: translateZ(26px);
-  background: linear-gradient(180deg, #fcfcfa 0%, #f4f3f0 58%, #e9e7e3 100%);
+  transform: translateZ(24px);
+  background: linear-gradient(180deg, #fcfcfa 0%, #f4f4f2 58%, #eae9e7 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+    inset 0 0 0 1px rgba(48, 54, 66, 0.05),
     inset 0 2px 3px rgba(255, 255, 255, 0.9),
     inset 0 -7px 13px rgba(58, 64, 76, 0.07);
 }
 
 .box-face--back {
-  transform: rotateY(180deg) translateZ(26px);
+  transform: rotateY(180deg) translateZ(24px);
   background: #f7f7f5;
 }
 
 .box-face--left,
 .box-face--right {
-  width: 52px;
-  height: 220px;
-  margin: -110px 0 0 -26px;
-  border-radius: 18px;
+  width: 48px;
+  height: 255px;
+  margin: -127.5px 0 0 -24px;
+  border-radius: 16px;
 }
 
-.box-face--left { transform: rotateY(-90deg) translateZ(75px); background: linear-gradient(90deg, #f3f2ef, #e5e3df); }
-.box-face--right { transform: rotateY(90deg) translateZ(75px); background: linear-gradient(90deg, #f7f6f3, #eae8e4); }
+.box-face--left { transform: rotateY(-90deg) translateZ(70px); background: linear-gradient(90deg, #ececeb, #dddddc); }
+.box-face--right { transform: rotateY(90deg) translateZ(70px); background: linear-gradient(90deg, #efefee, #e1e1e0); }
 
 .box-face--top,
 .box-face--bottom {
-  width: 150px;
-  height: 52px;
-  margin: -26px 0 0 -75px;
-  border-radius: 22px;
+  width: 140px;
+  height: 48px;
+  margin: -24px 0 0 -70px;
+  border-radius: 20px;
 }
 
 .box-face--top {
-  transform: rotateX(90deg) translateZ(110px);
-  background: linear-gradient(180deg, #f7f6f3, #ebe9e5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  transform: rotateX(90deg) translateZ(127.5px);
+  background: linear-gradient(180deg, #f5f5f4, #eaeae9);
 }
 
 .box-face--bottom {
-  transform: rotateX(-90deg) translateZ(110px);
-  background: #dedcd7;
+  transform: rotateX(-90deg) translateZ(127.5px);
+  background: #d8d6d2;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.box-slot {
-  width: 96px;
-  height: 6px;
-  border-radius: 3px;
-  background: #cbd4d8;
-  box-shadow: inset 0 1px 2px rgba(31, 76, 158, 0.2);
-}
-
-/* 正面：玻璃屏幕 / 球面按钮 / 玻璃药仓，做出塑料产品质感 */
+/* 正面：玻璃屏幕 / 哑光按钮 / 早中晚三仓，做出产品质感 */
 
 .p-screen {
   position: absolute;
-  left: 13px;
-  right: 13px;
-  top: 18px;
+  left: 18px;
+  right: 18px;
+  top: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  height: 76px;
-  border-radius: 18px;
-  background: linear-gradient(165deg, #d7dbdf, #c6cbd1);
+  gap: 6px;
+  height: 100px;
+  border-radius: 20px;
+  background: linear-gradient(165deg, #d2d6da, #c3c7cc);
   box-shadow:
     inset 0 2px 6px rgba(20, 26, 36, 0.22),
     inset 0 -1px 0 rgba(255, 255, 255, 0.55),
@@ -234,7 +223,7 @@
   top: -70%;
   width: 80%;
   height: 200%;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
   transform: rotate(18deg);
 }
 
@@ -243,7 +232,7 @@
 .p-screen-title {
   position: relative;
   z-index: 1;
-  font-size: 10.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #23282f;
 }
@@ -251,13 +240,13 @@
 .p-eat {
   position: absolute;
   left: 50%;
-  top: 94px;
+  top: 90px;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 45px;
-  height: 45px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: linear-gradient(180deg, #64a0ab, #427f8b);
   box-shadow:
@@ -272,12 +261,12 @@
 
 .p-bays {
   position: absolute;
-  left: 11px;
-  right: 11px;
-  bottom: 11px;
+  left: 24px;
+  right: 24px;
+  bottom: 12px;
   display: flex;
-  gap: 6px;
-  height: 76px;
+  gap: 8px;
+  height: 88px;
 }
 
 .pbay {
@@ -288,6 +277,14 @@
   gap: 4px;
 }
 
+.pbay__label {
+  height: 12px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 12px;
+  color: #4c5258;
+}
+
 .pbay__tube {
   position: relative;
   display: flex;
@@ -296,7 +293,7 @@
   justify-content: flex-start;
   gap: 2px;
   width: 100%;
-  height: 54px;
+  height: 52px;
   padding: 3px 2px;
   border-radius: 10px;
   background: linear-gradient(180deg, rgba(247, 248, 249, 0.85), rgba(233, 235, 236, 0.7));
@@ -393,7 +390,7 @@
   box-shadow: inset 0 1px 2px rgba(31, 76, 158, 0.2);
 }
 
-/* ---------------- 3D 身份牌 ---------------- */
+/* ---------------- 3D 复诊卡 ---------------- */
 
 .card3d {
   position: absolute;
@@ -807,9 +804,9 @@
 }
 
 .done-stage .conn-shadow {
-  top: 232px;
+  top: 250px;
   bottom: auto;
-  width: 146px;
+  width: 140px;
 }
 
 .done-3d.conn-3d--box {

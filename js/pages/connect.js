@@ -1,6 +1,6 @@
 /* ============================================================
    18 蓝牙连接中 / 连接成功
-   一周药盒（7 天 × 早中晚 21 格）与身份牌的 3D 产品外观
+   一周药盒（7 天 × 早中晚 21 格）与复诊卡的 3D 产品外观
    ============================================================ */
 
 (function () {
@@ -8,13 +8,15 @@
 
   var C = window.Components;
 
-  /* ---------------- 3D 智能药箱（卡通产品模型） ---------------- */
+  /* ---------------- 3D 智能药箱（按产品图：屏幕 + 我吃了 + 早中晚三仓） ---------------- */
 
   function box3d() {
+    var labels = ['早', '中', '晚'];
     var bays = '';
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 3; i++) {
       bays +=
         '<span class="pbay' + (i === 0 ? ' is-lit' : '') + '">' +
+          '<b class="pbay__label">' + labels[i] + '</b>' +
           '<i class="pbay__tube"><s></s><s></s><s></s><s></s><s></s></i>' +
           '<i class="pbay__tray"><s></s><s></s></i>' +
         '</span>';
@@ -24,7 +26,7 @@
       '<div class="box3d">' +
         '<div class="box-face box-face--front">' +
           '<div class="p-screen">' +
-            '<span class="p-sun">' + C.icon('sunRise', '', 20) + '</span>' +
+            '<span class="p-sun">' + C.icon('sunRise', '', 24) + '</span>' +
             '<b class="p-screen-title">现在吃：降压药</b>' +
           '</div>' +
           '<span class="p-eat">我吃了</span>' +
@@ -32,17 +34,17 @@
         '</div>' +
         '<div class="box-face box-face--back">' +
           '<div class="box-code"></div>' +
-          '<span class="box-back-text">安心药匣 · 智能药盒<br>早 07:30 · 午 12:30 · 晚 21:00</span>' +
+          '<span class="box-back-text">安心药匣 · 智能药盒<br>早 07:30 · 中 12:30 · 晚 21:00</span>' +
         '</div>' +
         '<div class="box-face box-face--left"></div>' +
         '<div class="box-face box-face--right"><span class="box-usb"></span></div>' +
-        '<div class="box-face box-face--top"><span class="box-slot"></span></div>' +
+        '<div class="box-face box-face--top"></div>' +
         '<div class="box-face box-face--bottom"><span class="box-feet"><i></i><i></i><i></i><i></i></span></div>' +
       '</div>'
     );
   }
 
-  /* ---------------- 3D 身份牌 ---------------- */
+  /* ---------------- 3D 复诊卡 ---------------- */
 
   function card3d() {
     return (
@@ -53,7 +55,7 @@
             '<span class="card-brand">安心药匣</span>' +
             '<span class="card-nfc">' + C.icon('bluetooth', '', 13) + '</span>' +
           '</div>' +
-          '<div class="card-kind">用药身份卡</div>' +
+          '<div class="card-kind">复诊卡</div>' +
           '<div class="card-name">王阿姨</div>' +
           '<div class="card-no num">AX 2026 0042</div>' +
           '<span class="card-chip"></span>' +
@@ -93,7 +95,7 @@
 
     render: function (params) {
       var isCard = params[0] === 'card';
-      var name = isCard ? '身份牌' : '药盒';
+      var name = isCard ? '复诊卡' : '药盒';
 
       return (
         C.topbar({ title: '连接' + name }) +
@@ -113,7 +115,7 @@
           '<div class="conn-copy" role="status" aria-live="polite">' +
             '<h1 class="conn-title" data-conn-title>正在连接蓝牙' + name + '…</h1>' +
             '<p class="conn-sub" data-conn-sub>' +
-              (isCard ? '把身份牌靠近手机背面' : '把药盒放在手机旁边，保持亮屏') +
+              (isCard ? '把复诊卡靠近手机背面' : '把药盒放在手机旁边，保持亮屏') +
             '</p>' +
           '</div>' +
 
@@ -132,7 +134,7 @@
     mount: function (root, params) {
       var isCard = params[0] === 'card';
       var key = isCard ? 'card' : 'box';
-      var name = isCard ? '身份牌' : '药盒';
+      var name = isCard ? '复诊卡' : '药盒';
       var time = TIMING[key];
 
       var devs = App.state.devices || (App.state.devices = {});
@@ -175,7 +177,7 @@
         devs[key] = 'connected';
         App.save();
 
-        step(2, '连接成功', isCard ? '身份牌已就绪' : '药盒已就绪');
+        step(2, '连接成功', isCard ? '复诊卡已就绪' : '药盒已就绪');
 
         timers.push(setTimeout(function () {
           if (!root.isConnected) return;
@@ -200,11 +202,11 @@
 
       later(function () {
         step(1, '找到' + name + '，正在配对…',
-          isCard ? '保持身份牌贴近手机背面' : '保持药盒靠近手机，不要合盖');
+          isCard ? '保持复诊卡贴近手机背面' : '保持药盒靠近手机，不要合盖');
       }, time.pair);
 
       later(function () {
-        step(1, isCard ? '正在写入身份信息…' : '正在读取药盒信息…',
+        step(1, isCard ? '正在写入复诊卡…' : '正在读取药盒信息…',
           isCard ? '快好了，请不要移开' : '药盒正在转动，请稍等');
       }, time.read);
 
@@ -234,7 +236,7 @@
         }
 
         if (hint) {
-          hint.textContent = isCard ? '身份牌轻轻震了一下' : '药盒指示灯闪了一下';
+          hint.textContent = isCard ? '复诊卡轻轻震了一下' : '药盒指示灯闪了一下';
           hint.classList.add('is-on');
           if (hintTimer) clearTimeout(hintTimer);
           hintTimer = setTimeout(function () {
@@ -265,11 +267,11 @@
 
     render: function (params) {
       var isCard = params[0] === 'card';
-      var name = isCard ? '身份牌' : '药盒';
+      var name = isCard ? '复诊卡' : '药盒';
 
       var rows = isCard
-        ? [['卡号', 'AX 2026 0042'], ['最近写入', '演示数据'], ['用途', '复诊时给医生看']]
-        : [['设备', '智能药盒 · 四药仓'], ['电量', (App.state.devices.boxBattery || 62) + '%'],
+        ? [['复诊卡号', 'AX 2026 0042'], ['最近写入', '演示数据'], ['用途', '复诊时出示']]
+        : [['设备', '智能药盒 · 早中晚药仓'], ['电量', (App.state.devices.boxBattery || 62) + '%'],
            ['提醒', '早 07:30 · 中 12:30 · 晚 21:00']];
 
       var info = rows.map(function (row) {
