@@ -82,6 +82,15 @@
     card: { pair: 1200, read: 4200, done: 8400 }
   };
 
+  /** 从药匣来就连完回药匣，否则回设备列表 */
+  function returnTarget() {
+    if (App._connectFrom === 'cabinet') {
+      App._connectFrom = null;
+      return '/cabinet';
+    }
+    return '/devices';
+  }
+
   App.registerPage('connect', {
     title: '连接设备',
 
@@ -247,7 +256,7 @@
 
       root.querySelector('[data-cancel]').addEventListener('click', function () {
         abort();
-        App.go('/devices', true);
+        App.go(returnTarget(), true);
       });
     }
   });
@@ -296,7 +305,7 @@
 
     mount: function (root) {
       root.querySelector('[data-done-go]').addEventListener('click', function () {
-        App.go('/devices', true);
+        App.go(returnTarget(), true);
       });
     }
   });
