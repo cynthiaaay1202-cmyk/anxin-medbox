@@ -8,16 +8,27 @@
 
   var C = window.Components;
 
-  /* 提前把药箱照片放进缓存，避免连接页第一圈出现空白面 */
-  new Image().src = 'assets/devices/box-body.jpg';
-
-  /* ---------------- 3D 智能药盒（用真实产品照片做正面） ---------------- */
+  /* ---------------- 3D 智能药箱（卡通产品模型） ---------------- */
 
   function box3d() {
+    var bays = '';
+    for (var i = 0; i < 4; i++) {
+      bays +=
+        '<span class="pbay' + (i === 0 ? ' is-lit' : '') + '">' +
+          '<i class="pbay__tube"><s></s><s></s><s></s><s></s><s></s></i>' +
+          '<i class="pbay__tray"><s></s><s></s></i>' +
+        '</span>';
+    }
+
     return (
       '<div class="box3d">' +
         '<div class="box-face box-face--front">' +
-          '<img class="box-photo" src="assets/devices/box-body.jpg" alt="">' +
+          '<div class="p-screen">' +
+            '<span class="p-sun">' + C.icon('sunRise', '', 20) + '</span>' +
+            '<b class="p-screen-title">现在吃：降压药</b>' +
+          '</div>' +
+          '<span class="p-eat">我吃了</span>' +
+          '<div class="p-bays">' + bays + '</div>' +
         '</div>' +
         '<div class="box-face box-face--back">' +
           '<div class="box-code"></div>' +

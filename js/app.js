@@ -21,7 +21,15 @@
     },
 
     boot: function () {
+      /* 访客模式：每次打开链接都从干净状态开始，重新录入药品、重新连接药箱 */
+      var keepFont = 'large';
+      try {
+        keepFont = (global.AnxinData.load() || {}).fontSize || 'large';
+      } catch (e) { keepFont = 'large'; }
+      global.AnxinData.clear();
       this.state = global.AnxinData.load();
+      this.state.fontSize = keepFont;
+      global.AnxinData.save(this.state);
       this.applyFont();
 
       /* 每次打开链接都从开屏开始：开屏 → 引导 → 登录 */
